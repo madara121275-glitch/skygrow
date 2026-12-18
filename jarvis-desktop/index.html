@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.jsdelivr.net https://xghlwfdbsopzxzjiququ.supabase.co https://generativelanguage.googleapis.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://xghlwfdbsopzxzjiququ.supabase.co https://generativelanguage.googleapis.com; img-src 'self' data:;">
 <title>SkyGrow JARVIS</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#070a0d;--panel:#0b1118;--line:#26323a;--amber:#c98535;--gold:#e4a64b;--cyan:#54b9d1;--text:#e7e9e8;--muted:#87939b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 42%,#18202a 0,#080c11 45%,#050709 100%);color:var(--text);font:14px/1.5 Segoe UI,Arial,sans-serif;min-height:100vh}
@@ -58,7 +58,7 @@ function addMessage(role,text){const el=document.createElement("div");el.classNa
 function setNotice(t){$("notice").textContent=t}
 function updateSession(session){const yes=!!session;$("auth").classList.toggle("hidden",yes);$("userLabel").textContent=yes?session.user.email:"NOT CONNECTED";$("aiStatus").textContent=yes?"AI core connected":"AI core offline";$("loginBtn").classList.toggle("hidden",yes);$("logoutBtn").classList.toggle("hidden",!yes);sayState(yes?"READY":"SYSTEM STANDBY")}
 supabase.auth.onAuthStateChange((_event,session)=>updateSession(session));
-async function signIn(e){e.preventDefault();$("authNotice").textContent="Connecting securely...";const {data,error}=await supabase.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){$("authNotice").textContent=error.message;return}updateSession(data.session);$("authNotice").textContent=""}
+async function signIn(e){e.preventDefault();const email=$("email").value.trim();const password=$("password").value;$("authNotice").textContent="Connecting securely...";try{if(!window.supabase?.createClient)throw new Error("JARVIS login component did not load. Please reinstall the latest JARVIS build.");const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;updateSession(data.session);$("authNotice").textContent=""}catch(err){$("authNotice").textContent=err?.message||"Unable to connect. Check your internet connection and try again."}}
 $("authForm").addEventListener("submit",signIn);
 $("loginBtn").onclick=()=>$("auth").classList.remove("hidden");
 $("logoutBtn").onclick=async()=>{await supabase.auth.signOut();updateSession(null)};
