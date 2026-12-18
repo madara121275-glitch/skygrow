@@ -1,0 +1,29 @@
+name: Build SkyGrow JARVIS for Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [jarvis-desktop-app]
+    paths:
+      - "jarvis-desktop/**"
+      - ".github/workflows/build-jarvis-desktop.yml"
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: jarvis-desktop
+        run: npm install
+      - name: Build Windows installer
+        working-directory: jarvis-desktop
+        run: npm run dist
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SkyGrow-JARVIS-Windows-Installer
+          path: jarvis-desktop/dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
