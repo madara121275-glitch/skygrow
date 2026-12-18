@@ -242,9 +242,10 @@ body.dark-mode nav#mainMenu{background:#1e293b}
     <div class="news-slide-frame">
       <img id="homeNewsImage" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85" alt="Aviation news illustration">
       <div class="news-slide-shade"></div>
-      <div class="news-slide-copy"><span id="homeNewsCategory" class="news-slide-category">TODAY'S TOP STORY</span><h2 id="homeNewsTitle">Loading today's aviation story…</h2><p id="homeNewsDescription">SkyGrow is selecting one recent aviation report for today's lesson.</p><a id="homeNewsLink" href="https://news.google.com/" target="_blank" rel="noopener noreferrer" class="news-slide-link">Read full story ↗</a></div>
+      <div class="news-slide-copy"><span id="homeNewsCategory" class="news-slide-category">TODAY'S TOP STORY</span><h2 id="homeNewsTitle">Loading today's aviation story…</h2><p id="homeNewsDescription">SkyGrow is selecting one recent aviation report for today's lesson.</p><button id="homeNewsLink" type="button" class="news-slide-link">Read story inside SkyGrow ↓</button></div>
     </div>
     <p class="news-slider-note" id="homeNewsDate">One story is shown to every student for the day.</p>
+    <article id="newsArticleReader" class="card" style="display:none;margin-top:14px"><h3 id="newsArticleHeading">Today’s aviation report</h3><p id="newsArticleBody" style="white-space:pre-line;line-height:1.8"></p><p class="muted" id="newsArticleCredit"></p></article>
     <div class="card" style="margin-top:14px;background:#172338">
       <h3>News knowledge check</h3><p class="muted" id="newsQuizIntro">Read today's story, then answer these questions.</p>
       <div class="field"><label id="newsQuestion1" for="newsAnswer1">1. What is the main event reported in this story?</label><textarea id="newsAnswer1" rows="2" placeholder="Write your answer…"></textarea></div>
@@ -675,7 +676,11 @@ loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
   $('homeNewsTitle').textContent=item.title;
   $('homeNewsDescription').textContent=item.description||'Read the report to understand this aviation development and why it matters.';
   $('homeNewsCategory').textContent='TODAY’S SELECTED AVIATION STORY';
-  $('homeNewsLink').href=item.link;
+  $('homeNewsLink').textContent='Read story inside SkyGrow ↓';
+  $('newsArticleHeading').textContent=item.title;
+  $('newsArticleBody').textContent=item.articleText||item.description||'The news feed did not provide an article excerpt for this story.';
+  $('newsArticleCredit').textContent='Article summary/excerpt supplied by '+(item.source||'the news feed')+'. Full publisher text may not be available in the feed.';
+  $('newsArticleReader').style.display='none';
   $('homeNewsImage').src=item.image||fallbackImage;
   $('homeNewsImage').alt='Aviation image for: '+item.title;
   $('homeNewsDate').textContent='Daily briefing · '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'})+' · Source: '+(item.source||'Google News');
@@ -707,11 +712,18 @@ loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
    console.error('SkyGrow daily news:',error);
    $('homeNewsTitle').textContent='Today’s aviation story is temporarily unavailable';
    $('homeNewsDescription').textContent='Please try again later. SkyGrow will show one selected story when the news feed is available.';
-   $('homeNewsLink').href='https://news.google.com/search?q=aviation+airline+airport+India&hl=en-IN&gl=IN&ceid=IN%3Aen';
+   $('homeNewsLink').disabled=true;
+   $('homeNewsLink').textContent='Story temporarily unavailable';
    $('homeNewsDate').textContent='News feed could not be reached. No unverified headline has been displayed.';
    $('newsQuizIntro').textContent='The quiz will appear when today’s story loads.';
   }
  }
+ $('homeNewsLink').addEventListener('click',()=>{
+  const reader=$('newsArticleReader');
+  const opening=reader.style.display==='none';
+  reader.style.display=opening?'block':'none';
+  $('homeNewsLink').textContent=opening?'Hide story ↑':'Read story inside SkyGrow ↓';
+ });
  $('saveNewsQuiz').addEventListener('click',()=>{
   const answers=['newsAnswer1','newsAnswer2','newsAnswer3'].map(id=>$(id).value.trim());
   if(answers.some(x=>!x)){$('newsQuizStatus').textContent='Please answer all three questions before saving.';return;}
