@@ -180,21 +180,7 @@ body.dark-mode nav#mainMenu{background:#1e293b}
   </div>
 </section>
 
-<section class="card" id="accountCard" style="margin:18px 0">
-  <div class="eyebrow">SkyGrow account</div>
-  <h2>Student login / registration</h2>
-  <p class="muted" id="authMessage">Create an account or log in to SkyGrow.</p>
-  <div id="authForm">
-    <div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="Enter your email"></div>
-    <div class="field"><label for="authPassword">Password</label><div style="display:flex;gap:8px;align-items:center"><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters" style="flex:1;min-width:0"><button class="btn" id="togglePassword" type="button" aria-label="Show password" aria-pressed="false" aria-label="Show password" aria-pressed="false">👁</button></div></div>
-    <button class="btn primary" id="signUpButton" type="button">Create account</button>
-    <button class="btn" id="signInButton" type="button">Log in</button>
-  </div>
-  <div id="signedInPanel" class="hidden">
-    <p>Signed in as <strong id="signedInEmail"></strong></p>
-    <button class="btn" id="signOutButton" type="button">Log out</button>
-  </div>
-</section>
+
 
 <nav id="mainMenu" aria-label="Main sections">
 <div class="side-brand">✈ <span>SkyGrow</span><small>LEARN • SPEAK • GROW</small></div>
@@ -210,9 +196,28 @@ body.dark-mode nav#mainMenu{background:#1e293b}
 <button data-tab="focus"><span class="nav-ico">◷</span> Focus timer</button>
 <div class="side-label">MY ACCOUNT</div>
 <button data-tab="progress"><span class="nav-ico">▥</span> My progress</button>
-<button type="button" id="accountMenuLink"><span class="nav-ico">◎</span> Login / account</button>
+<button data-tab="account"><span class="nav-ico">◎</span> Login / account</button>
 <div class="side-footer"><span class="online-dot"></span> Your learning space</div>
 </nav>
+
+<section id="account" class="tab hidden">
+ <div class="page-heading"><div><div class="eyebrow">MY ACCOUNT</div><h2>Student account</h2><p class="muted">Create your SkyGrow account or sign in to continue learning.</p></div></div>
+ <section class="card" id="accountCard" style="margin:18px 0">
+  <div class="eyebrow">SkyGrow account</div>
+  <h2>Student login / registration</h2>
+  <p class="muted" id="authMessage">Create an account or log in to SkyGrow.</p>
+  <div id="authForm">
+    <div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="Enter your email"></div>
+    <div class="field"><label for="authPassword">Password</label><div style="display:flex;gap:8px;align-items:center"><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters" style="flex:1;min-width:0"><button class="btn" id="togglePassword" type="button" aria-label="Show password" aria-pressed="false" aria-label="Show password" aria-pressed="false">👁</button></div></div>
+    <button class="btn primary" id="signUpButton" type="button">Create account</button>
+    <button class="btn" id="signInButton" type="button">Log in</button>
+  </div>
+  <div id="signedInPanel" class="hidden">
+    <p>Signed in as <strong id="signedInEmail"></strong></p>
+    <button class="btn" id="signOutButton" type="button">Log out</button>
+  </div>
+</section>
+</section>
 
 <section id="home" class="tab">
   <div class="grid">
@@ -420,7 +425,7 @@ function updateProgress(){if(!$('progressLogins'))return;const days=Object.keys(
 function showTab(tab){const mainEl=document.querySelector('main');const keepY=window.scrollY;mainEl.style.minHeight=Math.max(mainEl.offsetHeight,keepY+window.innerHeight-mainEl.offsetTop)+'px';document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='progress')updateProgress()}
 recordVisit();
 document.querySelectorAll('nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-document.getElementById('accountMenuLink').addEventListener('click',()=>document.getElementById('accountCard').scrollIntoView({behavior:'smooth',block:'start'}));
+
 
 const mainMenu=document.getElementById('mainMenu');
 const menuToggle=document.getElementById('menuToggle');
