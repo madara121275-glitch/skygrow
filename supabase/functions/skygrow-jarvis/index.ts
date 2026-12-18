@@ -11,11 +11,24 @@ const clean = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405);
-  const key = Deno.env.get("GEMINI_API_KEY");
-  if (!key) return reply({ error: "Gemini is not configured in Supabase secrets." }, 503);
   const auth = req.headers.get("Authorization");
   if (!auth?.startsWith("Bearer ")) return reply({ error: "Sign in to SkyGrow first." }, 401);
+  // Verify the bearer token with Supabase Auth; never trust a client-supplied email.
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!supabaseUrl || !anonKey) return reply({ error: "Owner authentication is not configured." }, 503);
   try {
+    const authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: { "Authorization": auth, "apikey": anonKey },
+    });
+    if (!authResponse.ok) return reply({ error: "Your SkyGrow session is invalid. Please sign in again." }, 401);
+    const authenticatedUser = await authResponse.json();
+    const ownerEmail = "madara121275@gmail.com";
+    if (String(authenticatedUser.email ?? "").toLowerCase() !== ownerEmail) {
+      return reply({ error: "Access denied. JARVIS is restricted to the SkyGrow owner." }, 403);
+    }
+    const key = Deno.env.get("GEMINI_API_KEY");
+    if (!key) return reply({ error: "Gemini is not configured in Supabase secrets." }, 503);
     const body = await req.json();
     const message = clean(body.message, 1800);
     const history = Array.isArray(body.history) ? body.history.slice(-8).map((m: any) =>
