@@ -154,6 +154,29 @@ body.dark-mode nav#mainMenu{background:#1e293b}
  nav#mainMenu button{width:auto;flex:0 0 auto;text-align:center;padding:10px 12px;font-size:.8rem}
 }
 
+
+/* Daily aviation news image slider on the student home page */
+.news-slider{margin:0 0 20px;padding:18px;background:#1e293b;border:1px solid #34445f;border-radius:20px;box-shadow:0 10px 28px #050b1825}
+.news-slider-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
+.news-slider-head h3{margin:3px 0;color:#f1f5fb;font-size:1.25rem}
+.news-slider-head p{margin:3px 0;color:#aab8ce;font-size:.88rem}
+.news-live-tag{white-space:nowrap;border:1px solid #4d5e7b;border-radius:20px;padding:5px 10px;color:#c7c5ff;font-size:.68rem;font-weight:800;letter-spacing:.8px}
+.news-slide-frame{position:relative;min-height:300px;height:clamp(300px,36vw,410px);overflow:hidden;border-radius:15px;background:#101b2c}
+.news-slide-frame>img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;transition:opacity .25s ease}
+.news-slide-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,13,27,.94) 0%,rgba(5,13,27,.72) 48%,rgba(5,13,27,.08) 100%)}
+.news-slide-copy{position:absolute;left:clamp(18px,4vw,42px);bottom:28px;max-width:590px;color:#fff}
+.news-slide-category{display:inline-block;padding:5px 9px;border-radius:30px;background:#6563e9;color:#fff;font-size:.7rem;font-weight:800;letter-spacing:1px}
+.news-slide-copy h2{font-size:clamp(1.5rem,3.5vw,2.5rem);line-height:1.12;margin:13px 0 8px;color:#fff}
+.news-slide-copy p{max-width:520px;color:#e1e9f4;margin:0 0 15px}
+.news-slide-link{display:inline-block;padding:10px 15px;border-radius:10px;background:#a5a3ff;color:#111a31;text-decoration:none;font-weight:800}
+.news-slider-controls{display:flex;align-items:center;justify-content:center;gap:18px;padding:12px 0 2px}
+.news-slider-controls>button{width:36px;height:36px;border:1px solid #465573;border-radius:50%;background:#263650;color:#fff;font-size:1.15rem;cursor:pointer}
+.news-slider-dots{display:flex;align-items:center;gap:8px}
+.news-slider-dots button{width:8px;height:8px;padding:0;border:0;border-radius:20px;background:#64748b;cursor:pointer}
+.news-slider-dots button.active{width:23px;background:#a5a3ff}
+.news-slider-note{font-size:.75rem;color:#9aa8bf;text-align:center;margin:4px 0 0}
+@media(max-width:600px){.news-slider{padding:12px}.news-slide-frame{height:340px}.news-slide-shade{background:linear-gradient(0deg,rgba(5,13,27,.95),rgba(5,13,27,.45) 70%,rgba(5,13,27,.1))}.news-slide-copy{left:17px;right:17px;bottom:18px}.news-slider-head{align-items:center}.news-slider-head p{font-size:.8rem}}
+
 </style>
 </head>
 <body>
@@ -214,6 +237,16 @@ body.dark-mode nav#mainMenu{background:#1e293b}
 
 <section id="home" class="tab">
   <div class="page-heading"><div><div class="eyebrow">STUDENT DASHBOARD</div><h2>Welcome to SkyGrow</h2><p class="muted">Your aviation learning space. Choose one activity and make progress today.</p></div></div>
+  <section class="news-slider" aria-label="Daily aviation news highlights">
+    <div class="news-slider-head"><div><div class="eyebrow">SKYGROW DAILY BRIEFING</div><h3>Today's Aviation News</h3><p>Explore important airline and airport headlines from India and around the world.</p></div><span class="news-live-tag">DAILY NEWS</span></div>
+    <div class="news-slide-frame">
+      <img id="homeNewsImage" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85" alt="Passenger aircraft flying above clouds">
+      <div class="news-slide-shade"></div>
+      <div class="news-slide-copy"><span id="homeNewsCategory" class="news-slide-category">INDIA AVIATION</span><h2 id="homeNewsTitle">Latest aviation headlines from India</h2><p id="homeNewsDescription">Follow airline, airport and passenger travel developments making the news today.</p><a id="homeNewsLink" href="https://news.google.com/search?q=India+aviation+airline+airport&hl=en-IN&gl=IN&ceid=IN%3Aen" target="_blank" rel="noopener noreferrer" class="news-slide-link">Explore today's stories ↗</a></div>
+    </div>
+    <div class="news-slider-controls"><button type="button" id="homeNewsPrev" aria-label="Previous news slide">←</button><div id="homeNewsDots" class="news-slider-dots" aria-label="Choose news slide"></div><button type="button" id="homeNewsNext" aria-label="Next news slide">→</button></div>
+    <p class="news-slider-note">Each slide opens the latest related headlines. Select a story from the news source to read the full report.</p>
+  </section>
   <div class="grid">
     <article class="card hero">
       <div class="eyebrow">Today's progress</div>
@@ -637,5 +670,33 @@ $('submitInterviewAnswer').addEventListener('click',async()=>{
 
 loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
 </script>
+<script>
+(function(){
+ const slides=[
+  {category:"INDIA AVIATION",title:"Latest aviation headlines from India",description:"Follow airline, airport and passenger travel developments making the news today.",image:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85",alt:"Passenger aircraft flying above clouds",url:"https://news.google.com/search?q=India+aviation+airline+airport&hl=en-IN&gl=IN&ceid=IN%3Aen"},
+  {category:"AIRLINES & AIRPORTS",title:"Airline and airport industry updates",description:"Explore the latest developments from airlines, airports and aviation businesses around the world.",image:"https://images.unsplash.com/photo- airport-terminal?auto=format&fit=crop&w=1400&q=85",alt:"Airport terminal and aircraft",url:"https://news.google.com/search?q=airline+airport+industry+news&hl=en-IN&gl=IN&ceid=IN%3Aen"},
+  {category:"AVIATION SAFETY & TECHNOLOGY",title:"Safety, innovation and the future of flight",description:"Read about aviation safety, new technology, aircraft and changes shaping air travel.",image:"https://images.unsplash.com/photo-1517479149777-5f3b1511d5ad?auto=format&fit=crop&w=1400&q=85",alt:"Aircraft in flight",url:"https://news.google.com/search?q=aviation+safety+technology+news&hl=en-IN&gl=IN&ceid=IN%3Aen"}
+ ];
+ let current=0,timer=null;
+ const $=id=>document.getElementById(id);
+ function show(index){
+  current=(index+slides.length)%slides.length;const s=slides[current];
+  $("homeNewsImage").src=s.image;$("homeNewsImage").alt=s.alt;
+  $("homeNewsCategory").textContent=s.category;$("homeNewsTitle").textContent=s.title;
+  $("homeNewsDescription").textContent=s.description;$("homeNewsLink").href=s.url;
+  $("homeNewsDots").querySelectorAll("button").forEach((b,i)=>{b.classList.toggle("active",i===current);b.setAttribute("aria-current",i===current?"true":"false")});
+ }
+ function start(){clearInterval(timer);timer=setInterval(()=>show(current+1),6500)}
+ document.addEventListener("DOMContentLoaded",()=>{
+  if(!$("homeNewsImage"))return;
+  slides.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Show news slide "+(i+1));b.addEventListener("click",()=>{show(i);start()});$("homeNewsDots").appendChild(b)});
+  $("homeNewsPrev").addEventListener("click",()=>{show(current-1);start()});
+  $("homeNewsNext").addEventListener("click",()=>{show(current+1);start()});
+  show(0);start();
+  const frame=document.querySelector(".news-slider");frame.addEventListener("mouseenter",()=>clearInterval(timer));frame.addEventListener("mouseleave",start);
+ });
+})();
+</script>
+
 </body>
 </html>
