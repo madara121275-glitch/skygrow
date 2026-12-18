@@ -84,6 +84,57 @@ body.dark-mode .entry-hero{border:1px solid #34495a}
 body.dark-mode footer{color:#a9bac8}
 @media(max-width:700px){.menu-tools{width:100%;justify-content:flex-start}.top{flex-wrap:wrap}.menu-tools button{flex:1}nav{flex-wrap:wrap}nav button{flex:1 1 auto}}
 
+
+/* SkyGrow dashboard theme inspired by the supplied reference */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--navy:#e8edf8;--blue:#7775f5;--sky:#202b42;--gold:#a5a3ff;--ink:#e8edf8;--muted:#9aa8bf;--white:#1d293e;--green:#22c58b;--line:#2c3a53;--page-bg:#0f172a}
+html{background:#0f172a}
+body{background:#0f172a;color:#e8edf8;font-family:'Inter',Arial,sans-serif;line-height:1.55}
+header{margin-left:205px;background:#0f172a;color:#f8fafc;padding:22px 26px 14px}
+header p{color:#9aa8bf;margin-top:10px}
+.brand{font-size:1.45rem;letter-spacing:-.5px}.brand span{color:#a5a3ff}
+main{max-width:none;margin:10px 0 0 205px;padding:0 26px 48px}
+nav#mainMenu{position:fixed;left:0;top:0;bottom:0;width:205px;height:100vh;z-index:50;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:9px;padding:22px 12px;background:#1e293b;border-right:1px solid #2c3a53;overflow-y:auto}
+nav#mainMenu:before{content:'✈ SkyGrow';display:block;color:#f8fafc;font-size:1.25rem;font-weight:800;letter-spacing:-.4px;padding:4px 10px 28px}
+nav#mainMenu button{width:100%;text-align:left;border:0;border-radius:11px;padding:12px 14px;background:transparent;color:#aebbd0;font:600 .9rem 'Inter',sans-serif;transition:background .18s,color .18s}
+nav#mainMenu button:hover{background:#2a3852;color:#fff}
+nav#mainMenu button.active{background:#6563e9;color:#fff;box-shadow:0 5px 16px #5553d944}
+.card{background:#1e293b;border:1px solid #2c3a53;border-radius:18px;padding:20px;box-shadow:0 8px 24px #050b1825;color:#e8edf8}
+.card h2,.card h3{color:#f1f5fb}
+.hero{background:#202d45;border-color:#2e3d59}
+.eyebrow{color:#a5a3ff}
+.big{color:#f8fafc}
+.muted,footer{color:#9aa8bf}
+input,textarea,select{background:#111c30;color:#f1f5f9;border:1px solid #3a4964;border-radius:10px}
+input::placeholder,textarea::placeholder{color:#7f8da5}
+.btn{background:#2c3b56;color:#edf2ff;border-radius:10px}
+.btn.primary,.entry-benefits .interview-shortcut{background:#6563e9;color:#fff;border-color:#6563e9}
+.progress{background:#34435d}.progress span{background:#22c58b}
+.lesson{background:#172338;border-color:#33425c;color:#dbe5f3}
+.lesson summary{color:#f1f5fb}
+.tag{background:#302f65;color:#c7c5ff}
+.notice{background:#392f27;border-color:#66513c;color:#f3d6a8}
+.result{background:#173b37;border-color:#27675b;color:#d8fff2}
+.entry-hero{border:1px solid #34425c;border-radius:20px;box-shadow:0 14px 36px #050b1828}
+.entry-kicker{border-color:#5d6680;color:#c7d3e7}
+.entry-hero h1 span{color:#a5a3ff}
+.entry-hero p{color:#e0e8f5}
+.entry-benefits .quick-link{background:#202d45;border-color:#3a4964;color:#f1f5fb}
+.entry-benefits .quick-link span{color:#aab8ce}
+.entry-benefits .quick-link:hover,.entry-benefits .quick-link:focus-visible{background:#303d5a;outline-color:#a5a3ff}
+.topic-photo{border:1px solid #33425c}
+.menu-tools button{border:1px solid #465573;background:#263650;color:#f3f5ff}
+body.dark-mode{background:#0f172a}
+body.dark-mode .card,body.dark-mode .lesson{background:#1e293b;border-color:#2c3a53;color:#e8edf8}
+body.dark-mode nav#mainMenu{background:#1e293b}
+@media(max-width:700px){
+ header{margin-left:0;padding:18px 16px}
+ main{margin:10px 0 0;padding:0 14px 35px}
+ nav#mainMenu{position:sticky;top:0;left:auto;bottom:auto;width:100%;height:auto;flex-direction:row;align-items:center;gap:6px;padding:9px;background:#1e293b;border:1px solid #2c3a53;border-radius:13px;overflow-x:auto}
+ nav#mainMenu:before{display:none}
+ nav#mainMenu button{width:auto;flex:0 0 auto;text-align:center;padding:10px 12px;font-size:.8rem}
+}
+
 </style>
 </head>
 <body>
