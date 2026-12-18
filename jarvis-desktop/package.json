@@ -1,0 +1,29 @@
+{
+  "name": "skygrow-jarvis",
+  "version": "0.1.0",
+  "description": "SkyGrow JARVIS personal aviation AI assistant",
+  "main": "main.js",
+  "author": "SkyGrow",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.skygrow.jarvis",
+    "productName": "SkyGrow JARVIS",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "index.html"],
+    "win": { "target": ["nsis"] },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
