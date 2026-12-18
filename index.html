@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10243a">
+<title>SkyGrow | Learn. Speak. Grow.</title>
+<style>
+:root{--navy:#10243a;--blue:#1e5b83;--sky:#eaf4fb;--gold:#f2b84b;--ink:#172b3a;--muted:#647786;--white:#fff;--green:#247a5a;--line:#dce6ed}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.55}
+header{background:linear-gradient(120deg,#10243a,#1e5b83);color:white;padding:25px 20px 30px}
+.top{max-width:1050px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font-size:1.35rem;font-weight:800;letter-spacing:.4px}.brand span{color:var(--gold)}
+header p{max-width:1050px;margin:18px auto 0;color:#e5f1f8}
+main{max-width:1050px;margin:22px auto;padding:0 16px 50px}
+nav{display:flex;gap:8px;overflow:auto;padding:5px 0 15px}
+nav button,.btn{border:0;border-radius:12px;padding:11px 15px;background:var(--white);color:var(--navy);font-weight:700;cursor:pointer;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--blue);color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 5px 18px #17344b0a}
+.card h2,.card h3{margin-top:0;color:var(--navy)}
+.hero{background:var(--sky);border-color:#cfe3f1}
+.eyebrow{color:var(--blue);font-size:.78rem;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.big{font-size:2rem;font-weight:800;color:var(--navy)}
+.muted{color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+input,textarea,select{width:100%;padding:12px;border:1px solid #cbd8e1;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{display:block;font-weight:700;margin-bottom:6px}
+.btn{background:#e8f1f7;margin:5px 5px 5px 0}.btn:disabled{opacity:.5;cursor:not-allowed}
+.progress{height:10px;background:#e5edf2;border-radius:20px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--green);width:0%;transition:width .2s}
+.lesson{border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0;background:#fff}
+.lesson summary{font-weight:800;cursor:pointer;color:var(--navy)}
+.tag{display:inline-block;padding:4px 9px;border-radius:20px;background:#edf5fa;color:var(--blue);font-size:.78rem;font-weight:700}
+.notice{background:#fff7e6;border:1px solid #f3dfb4;border-radius:12px;padding:12px;color:#70551e}
+.result{background:#eaf6ef;border:1px solid #cce8d7;padding:12px;border-radius:12px;margin-top:12px}
+.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}header{padding-top:20px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="brand">✈ Sky<span>Grow</span></div><div class="tag">Small steps. Big progress.</div></div>
+  <p>Spend less time scrolling and more time growing. Practise aviation knowledge, speaking, reading and writing in short daily sessions.</p>
+</header>
+<main>
+<nav aria-label="Main sections">
+<button class="active" data-tab="home">Home</button><button data-tab="aviation">Aviation</button><button data-tab="speak">Speaking</button><button data-tab="readwrite">Reading & Writing</button><button data-tab="focus">Focus time</button>
+</nav>
+
+<section id="home" class="tab">
+  <div class="grid">
+    <article class="card hero">
+      <div class="eyebrow">Your daily growth</div><h2>Welcome to SkyGrow</h2>
+      <p>Choose one small activity. You do not need to finish everything today.</p>
+      <div class="row"><div><div class="big" id="streakPoints">0</div><div class="muted">Activities completed</div></div><div><div class="big" id="minutesToday">0</div><div class="muted">Focus minutes logged</div></div></div>
+      <div class="progress"><span id="dailyProgress"></span></div><small class="muted">Daily goal: 20 focused minutes</small>
+    </article>
+    <article class="card">
+      <div class="eyebrow">A simple plan</div><h3>Try this 20-minute routine</h3>
+      <p>✈ 5 min — Learn one aviation concept</p><p>🎙 5 min — Speak about a prompt</p><p>📖 5 min — Read a short passage</p><p>✍ 5 min — Write a few sentences</p>
+      <p class="notice">Tip: Set a phone timer, complete one activity, then put your phone away.</p>
+    </article>
+  </div>
+  <article class="card" style="margin-top:16px"><h3>Today's small challenge</h3><p id="dailyChallenge">Explain what an airport ramp is in your own words.</p><button class="btn primary" onclick="showTab('speak')">Practise speaking</button></article>
+</section>
+
+<section id="aviation" class="tab hidden">
+ <article class="card">
+  <div class="eyebrow">Aviation basics</div><h2>Learn one concept at a time</h2>
+  <p class="muted">Read the short explanation, then explain it aloud without looking.</p>
+  <details class="lesson"><summary>1. What is an airport ramp?</summary><p>The ramp (also called the apron) is the area where aircraft are parked for activities such as boarding, unloading baggage, refuelling and servicing. Staff working there must follow safety rules and wear required personal protective equipment (PPE).</p><span class="tag">Remember: apron = aircraft parking and servicing area</span></details>
+  <details class="lesson"><summary>2. What is PPE?</summary><p>PPE means Personal Protective Equipment. On the airport ramp, examples may include a high-visibility vest, safety shoes, hearing protection and other equipment required for the task.</p><span class="tag">Remember: PPE helps protect people at work</span></details>
+  <details class="lesson"><summary>3. What is check-in?</summary><p>Check-in is the process where an airline confirms a passenger's booking and travel details, checks baggage when applicable, and issues or confirms a boarding pass.</p><span class="tag">Remember: passenger details + baggage + boarding pass</span></details>
+  <details class="lesson"><summary>4. What does UMNR mean?</summary><p>UMNR means Unaccompanied Minor. It refers to a child travelling without a parent or guardian, under the airline's applicable age and service rules. Airline procedures vary.</p><span class="tag">Remember: a young passenger travelling without a guardian</span></details>
+  <details class="lesson"><summary>5. What are dangerous goods?</summary><p>Dangerous goods are articles or substances that may pose a risk to health, safety, property or the environment during air transport. They are classified and handled under aviation regulations.</p><span class="tag">Remember: identify, declare and handle correctly</span></details>
+  <div class="field"><label for="aviationAnswer">Quick check: What does PPE stand for?</label><input id="aviationAnswer" placeholder="Type your answer"></div>
+  <button class="btn primary" onclick="checkPPE()">Check answer</button><div id="aviationResult" aria-live="polite"></div>
+ </article>
+</section>
+
+<section id="speak" class="tab hidden">
+ <article class="card">
+  <div class="eyebrow">Speaking practice</div><h2>Speak for one minute</h2>
+  <p>Choose a prompt. Speak clearly and slowly. You can record yourself using your phone's voice recorder, then listen back.</p>
+  <div class="field"><label for="speakPrompt">Today's speaking prompt</label><select id="speakPrompt"><option>Introduce yourself and explain why you are interested in aviation.</option><option>Describe the steps a passenger follows from check-in to boarding.</option><option>Explain why safety is important at an airport.</option><option>Describe your favourite airport job and why.</option><option>Explain what good customer service means to you.</option></select></div>
+  <div class="row"><div><div class="big" id="timerDisplay">01:00</div><div class="muted">Speaking timer</div></div><div><button class="btn primary" id="timerStart" onclick="startTimer()">Start 1 minute</button><button class="btn" onclick="resetTimer()">Reset</button></div></div>
+  <p class="notice">Speaking structure: Introduction → 2 or 3 points → short conclusion.</p>
+  <div class="field"><label for="speakReflection">After speaking, write one thing you did well and one thing to improve.</label><textarea id="speakReflection" placeholder="I spoke clearly about... Next time I will..."></textarea></div>
+  <button class="btn primary" onclick="saveReflection('speakReflection')">Save reflection</button><div id="speakResult" aria-live="polite"></div>
+ </article>
+</section>
+
+<section id="readwrite" class="tab hidden">
+ <div class="grid">
+  <article class="card"><div class="eyebrow">Reading practice</div><h2>Read with understanding</h2>
+   <p>Airport customer service staff help passengers understand travel processes, find the correct counters and gates, and get assistance when needed. Clear communication, patience and a helpful attitude are important. Staff should give accurate information and ask a supervisor when they are unsure.</p>
+   <div class="field"><label for="readingAnswer">Question: Name two qualities that are important in airport customer service.</label><input id="readingAnswer" placeholder="Write two qualities"></div>
+   <button class="btn primary" onclick="checkReading()">Check my answer</button><div id="readingResult" aria-live="polite"></div>
+  </article>
+  <article class="card"><div class="eyebrow">Writing practice</div><h2>Write a short paragraph</h2>
+   <p>Topic: <strong>Why I want to build a career in aviation</strong></p>
+   <div class="field"><label for="writingText">Write 4–6 sentences</label><textarea id="writingText" placeholder="I want to work in aviation because..."></textarea></div>
+   <button class="btn primary" onclick="checkWriting()">Get a writing checklist</button><div id="writingResult" aria-live="polite"></div>
+  </article>
+ </div>
+</section>
+
+<section id="focus" class="tab hidden">
+ <article class="card">
+  <div class="eyebrow">Reduce scrolling</div><h2>Short focus session</h2>
+  <p>Choose a small offline-friendly activity. Put distracting apps away while the timer runs.</p>
+  <div class="row"><div><div class="big" id="focusDisplay">05:00</div><div class="muted">Focus countdown</div></div><div><button class="btn primary" onclick="startFocus()">Start 5 minutes</button><button class="btn" onclick="resetFocus()">Reset</button></div></div>
+  <div class="progress"><span id="focusProgress"></span></div>
+  <div class="field"><label for="focusTask">What will you do during this session?</label><select id="focusTask"><option>Read an aviation lesson</option><option>Practise speaking aloud</option><option>Read a book or article</option><option>Write a short paragraph</option><option>Review aviation vocabulary</option></select></div>
+  <p class="notice">SkyGrow does not block apps or track your device screen time. It helps you plan focused practice. Use your phone's built-in Screen Time or Digital Wellbeing settings to set app limits.</p>
+  <div id="focusResult" aria-live="polite"></div>
+ </article>
+</section>
+<footer>SkyGrow • Learn a little every day. Your progress is saved on this device in this browser.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);
+function getData(){try{return JSON.parse(localStorage.getItem('skygrowData'))||{date:today,minutes:0,activities:0}}catch(e){return {date:today,minutes:0,activities:0}}}
+let data=getData();if(data.date!==today)data={date:today,minutes:0,activities:0};
+function saveData(){localStorage.setItem('skygrowData',JSON.stringify(data));updateHome()}
+function updateHome(){$('streakPoints').textContent=data.activities;$('minutesToday').textContent=data.minutes;$('dailyProgress').style.width=Math.min(100,data.minutes/20*100)+'%'}
+function showTab(tab){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function checkPPE(){const a=$('aviationAnswer').value.toLowerCase();$('aviationResult').innerHTML=/personal\s+protective\s+equipment/.test(a)?'<div class="result">Correct! Well done. You completed a quick knowledge check.</div>':'<div class="notice">Try again: Personal Protective Equipment.</div>';if(/personal\s+protective\s+equipment/.test(a)){data.activities++;saveData()}}
+function checkReading(){const a=$('readingAnswer').value.toLowerCase();const ok=['patience','communication','helpful','accurate'].filter(w=>a.includes(w));$('readingResult').innerHTML=ok.length>=2?'<div class="result">Good work! You identified '+ok.join(' and ')+'.</div>':'<div class="notice">Look back at the passage. Possible answers include clear communication, patience, a helpful attitude and accuracy.</div>';if(ok.length>=2){data.activities++;saveData()}}
+function checkWriting(){const t=$('writingText').value.trim();let checks=['I wrote at least 4 sentences: '+(t.split(/[.!?]+/).filter(x=>x.trim()).length>=4?'Yes':'Not yet'),'I used capital letters and full stops: Review your sentences.','I gave at least one reason and one example: Check your paragraph.'];$('writingResult').innerHTML='<div class="result"><strong>Review your writing</strong><br>'+checks.join('<br>')+'<br><br>Read it aloud and correct spelling before finishing.</div>';if(t.length>30){data.activities++;saveData()}}
+function saveReflection(id){if($(id).value.trim().length<5){$('speakResult').innerHTML='<div class="notice">Write a short reflection before saving.</div>';return}$('speakResult').innerHTML='<div class="result">Reflection saved on this device. Nice work!</div>';data.activities++;saveData()}
+let speakInterval=null,speakLeft=60;
+function showSpeakTimer(){$('timerDisplay').textContent=String(Math.floor(speakLeft/60)).padStart(2,'0')+':'+String(speakLeft%60).padStart(2,'0')}
+function startTimer(){if(speakInterval)return;$('timerStart').disabled=true;speakInterval=setInterval(()=>{speakLeft--;showSpeakTimer();if(speakLeft<=0){clearInterval(speakInterval);speakInterval=null;$('timerStart').disabled=false;$('speakResult').innerHTML='<div class="result">One minute completed! Write your reflection below.</div>';data.activities++;saveData()}},1000)}
+function resetTimer(){clearInterval(speakInterval);speakInterval=null;speakLeft=60;$('timerStart').disabled=false;showSpeakTimer()}
+let focusInterval=null,focusLeft=300;
+function showFocusTimer(){$('focusDisplay').textContent=String(Math.floor(focusLeft/60)).padStart(2,'0')+':'+String(focusLeft%60).padStart(2,'0');$('focusProgress').style.width=((300-focusLeft)/300*100)+'%'}
+function startFocus(){if(focusInterval)return;focusInterval=setInterval(()=>{focusLeft--;showFocusTimer();if(focusLeft<=0){clearInterval(focusInterval);focusInterval=null;data.minutes+=5;data.activities++;saveData();$('focusResult').innerHTML='<div class="result">Focus session complete! You logged 5 minutes. Take a short break.</div>'}},1000)}
+function resetFocus(){clearInterval(focusInterval);focusInterval=null;focusLeft=300;showFocusTimer();$('focusResult').innerHTML=''}
+updateHome();showSpeakTimer();showFocusTimer();
+</script>
+</body>
+</html>
