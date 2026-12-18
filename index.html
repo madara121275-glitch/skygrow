@@ -245,7 +245,7 @@ body.dark-mode nav#mainMenu{background:#1e293b}
       <div class="news-slide-copy"><span id="homeNewsCategory" class="news-slide-category">TODAY'S TOP STORY</span><h2 id="homeNewsTitle">Loading today's aviation story…</h2><p id="homeNewsDescription">SkyGrow is selecting one recent aviation report for today's lesson.</p><button id="homeNewsLink" type="button" class="news-slide-link">Read story inside SkyGrow ↓</button></div>
     </div>
     <p class="news-slider-note" id="homeNewsDate">One story is shown to every student for the day.</p>
-    <article id="newsArticleReader" class="card" style="display:none;margin-top:14px"><h3 id="newsArticleHeading">Today’s aviation report</h3><p id="newsArticleBody" style="white-space:pre-line;line-height:1.8"></p><p class="muted" id="newsArticleCredit"></p></article>
+    <article id="newsArticleReader" class="card" style="display:none;margin-top:14px"><div class="eyebrow">AI EASY-READING EDITION</div><h3 id="newsArticleHeading">Today’s aviation report</h3><p id="newsArticleSummary" style="font-weight:600;line-height:1.7"></p><p id="newsArticleBody" style="white-space:pre-line;line-height:1.8"></p><h4>Simple aviation words</h4><ul id="newsArticleTerms"></ul><p class="muted" id="newsArticleCredit"></p><p class="muted" id="newsAiStatus" aria-live="polite">Preparing today's easy-reading article…</p></article>
     <div class="card" style="margin-top:14px;background:#172338">
       <h3>News knowledge check</h3><p class="muted" id="newsQuizIntro">Read today's story, then answer these questions.</p>
       <div class="field"><label id="newsQuestion1" for="newsAnswer1">1. What is the main event reported in this story?</label><textarea id="newsAnswer1" rows="2" placeholder="Write your answer…"></textarea></div>
@@ -668,7 +668,7 @@ loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
 (function(){
  const $=id=>document.getElementById(id);
  const todayKey=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
- const cacheKey='skygrowDailyNews_'+todayKey;
+ const cacheKey='skygrowDailyNews_v2_'+todayKey;
  const fallbackImage='https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85';
  let dailyStory=null;
  function renderStory(item){
@@ -677,9 +677,14 @@ loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
   $('homeNewsDescription').textContent=item.description||'Read the report to understand this aviation development and why it matters.';
   $('homeNewsCategory').textContent='TODAY’S SELECTED AVIATION STORY';
   $('homeNewsLink').textContent='Read story inside SkyGrow ↓';
-  $('newsArticleHeading').textContent=item.title;
-  $('newsArticleBody').textContent=item.articleText||item.description||'The news feed did not provide an article excerpt for this story.';
-  $('newsArticleCredit').textContent='Article summary/excerpt supplied by '+(item.source||'the news feed')+'. Full publisher text may not be available in the feed.';
+  $('newsArticleHeading').textContent=item.simple_title||item.title;
+  $('newsArticleSummary').textContent=item.aiSummary||item.description||'';
+  $('newsArticleBody').textContent=item.aiArticle||item.articleText||item.description||'The news feed did not provide an article excerpt for this story.';
+  $('newsArticleTerms').replaceChildren();
+  (item.keyTerms||[]).forEach(term=>{const li=document.createElement('li');li.textContent=term.term+': '+term.meaning;$('newsArticleTerms').appendChild(li);});
+  $('newsArticleCredit').textContent='Based on the available report from '+(item.source||'the news feed')+'. SkyGrow AI rewrites the supplied text in simple English; it does not reproduce the publisher’s full article.';
+  $('newsAiStatus').textContent=item.aiArticle?'AI simplified this story for easy reading.':'AI simplification will start when the news service is configured.';
+  if(!item.aiArticle) simplifyDailyStory(item);
   $('newsArticleReader').style.display='none';
   $('homeNewsImage').src=item.image||fallbackImage;
   $('homeNewsImage').alt='Aviation image for: '+item.title;
@@ -692,6 +697,26 @@ loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
   const prior=saved[todayKey]||{};
   ['newsAnswer1','newsAnswer2','newsAnswer3'].forEach((id,i)=>$(id).value=prior.answers?.[i]||'');
   $('newsQuizStatus').textContent=prior.saved?'Your answers for today are saved on this device.':'Write your answers and save your daily learning check.';
+ }
+ async function simplifyDailyStory(item){
+  if(item.aiAttempted||!item.articleText||item.articleText.length<40){$('newsAiStatus').textContent='The news feed supplied only a short excerpt. A reliable AI rewrite needs more article text.';return;}
+  item.aiAttempted=true;
+  $('newsAiStatus').textContent='AI is rewriting today’s story in simple English…';
+  try{
+   const client=window.skyGrowSupabase;
+   if(!client){$('newsAiStatus').textContent='AI news service is not connected yet.';return;}
+   const {data,error}=await client.functions.invoke('skygrow-news-simplifier',{body:{title:item.title,article:item.articleText}});
+   if(error)throw error;
+   if(!data||!data.article)throw new Error(data?.error||'No simplified article returned');
+   item.simple_title=data.simple_title||item.title;item.aiSummary=data.summary||'';item.aiArticle=data.article;item.keyTerms=Array.isArray(data.key_terms)?data.key_terms:[];
+   localStorage.setItem(cacheKey,JSON.stringify(item));
+   $('newsArticleHeading').textContent=item.simple_title;
+   $('newsArticleSummary').textContent=item.aiSummary;
+   $('newsArticleBody').textContent=item.aiArticle;
+   $('newsArticleTerms').replaceChildren();
+   item.keyTerms.forEach(term=>{const li=document.createElement('li');li.textContent=term.term+': '+term.meaning;$('newsArticleTerms').appendChild(li);});
+   $('newsAiStatus').textContent='AI simplified this story for easy reading.';
+  }catch(error){console.error('SkyGrow AI news:',error);$('newsAiStatus').textContent='AI simplification is not available yet. Showing the available source excerpt instead.';}
  }
  async function loadDailyStory(){
   try{
