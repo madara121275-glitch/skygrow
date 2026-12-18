@@ -49,7 +49,7 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
   <p class="muted" id="authMessage">Create an account or log in to SkyGrow.</p>
   <div id="authForm">
     <div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="Enter your email"></div>
-    <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
+    <div class="field"><label for="authPassword">Password</label><div style="display:flex;gap:8px;align-items:center"><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters" style="flex:1;min-width:0"><button class="btn" id="togglePassword" type="button" aria-label="Show password" aria-pressed="false">Show</button></div></div>
     <button class="btn primary" id="signUpButton" type="button">Create account</button>
     <button class="btn" id="signInButton" type="button">Log in</button>
   </div>
@@ -146,6 +146,14 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
   const signedIn = document.getElementById("signedInPanel");
   const emailInput = document.getElementById("authEmail");
   const passwordInput = document.getElementById("authPassword");
+  const togglePassword = document.getElementById("togglePassword");
+  togglePassword.addEventListener("click", () => {
+    const reveal = passwordInput.type === "password";
+    passwordInput.type = reveal ? "text" : "password";
+    togglePassword.textContent = reveal ? "Hide" : "Show";
+    togglePassword.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+    togglePassword.setAttribute("aria-pressed", String(reveal));
+  });
 
   function showUser(user) {
     if (user) {
