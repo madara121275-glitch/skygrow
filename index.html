@@ -180,7 +180,17 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
   <img class="topic-photo" src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=80" alt="Professional interview and communication practice" loading="lazy">
   <div class="eyebrow">SkyGrow career preparation</div><h2>AI Airline Interview Academy</h2>
   <p class="muted">Practise interviews for airline roles. Choose a department, listen to a question, then type or speak your answer.</p>
-  <div class="notice"><strong>Interview practice is ready:</strong> You can start a role-based practice interview, hear questions aloud, and answer by typing or voice. The live AI interviewer and personalised AI feedback are not connected yet; we will add them safely in a later step.</div>
+  <div class="notice"><strong>Free training mode:</strong> This academy uses a prepared airline question bank and daily lessons. No OpenAI API payment is needed. Feedback is a guided checklist, not a live ChatGPT assessment.</div>
+  <div class="lesson" id="dailyAirlineLesson" style="margin:16px 0">
+   <div class="eyebrow">Today's airline knowledge • Daily challenge</div>
+   <h3 id="dailyTopicTitle">Loading today's topic…</h3>
+   <p id="dailyTopicLesson"></p>
+   <p><strong>Remember:</strong> <span id="dailyTopicFact"></span></p>
+   <div class="notice"><strong>Today's knowledge check:</strong> <span id="dailyKnowledgeQuestion"></span></div>
+   <div class="field"><label for="dailyKnowledgeAnswer">Your answer</label><textarea id="dailyKnowledgeAnswer" rows="2" placeholder="Write what you learned…"></textarea></div>
+   <button class="btn" id="checkDailyKnowledge" type="button">Check my knowledge</button>
+   <div id="dailyKnowledgeFeedback" aria-live="polite"></div>
+  </div>
   <div class="field"><label for="interviewRole">Choose your interview</label><select id="interviewRole"><option value="all">All airline positions – General HR</option><option value="ground">Airport Ground Staff</option><option value="cabin">Cabin Crew</option><option value="ticketing">Ticketing & Reservation</option><option value="operations">Airport Operations</option></select></div>
   <div class="row"><span class="tag" id="interviewProgress">Ready to begin</span><button class="btn primary" id="startInterview" type="button">Start interview</button></div>
   <div class="lesson" style="margin-top:16px">
@@ -304,6 +314,34 @@ function showFocusTimer(){$('focusDisplay').textContent=String(Math.floor(focusL
 function startFocus(){if(focusInterval)return;focusInterval=setInterval(()=>{focusLeft--;showFocusTimer();if(focusLeft<=0){clearInterval(focusInterval);focusInterval=null;data.minutes+=5;data.activities++;saveData();$('focusResult').innerHTML='<div class="result">Focus session complete! You logged 5 minutes. Take a short break.</div>'}},1000)}
 function resetFocus(){clearInterval(focusInterval);focusInterval=null;focusLeft=300;showFocusTimer();$('focusResult').innerHTML=''}
 
+const dailyAirlineLessons=[
+ {title:"Day 1 • The airline industry",lesson:"Airlines operate flights to transport passengers and cargo. Airports provide the facilities where aircraft arrive, depart and are serviced. Many teams work together to keep journeys safe and organised.",fact:"IATA represents airlines and supports industry standards; ICAO is a United Nations specialised agency that works with states on international civil aviation standards.",question:"What is one difference between an airline and an airport?",keywords:["airline","flight","airport","facility"] ,sample:"An airline operates flights and carries passengers or cargo. An airport provides facilities for aircraft and passengers, such as terminals and runways."},
+ {title:"Day 2 • Airport check-in",lesson:"At check-in, staff verify travel documents and booking details, check baggage according to the airline's rules, and issue or confirm boarding passes. Requirements vary by route and airline.",fact:"A boarding pass gives a passenger details needed to board, such as flight and seat information. It is not a substitute for required travel documents.",question:"What should ground staff verify during check-in?",keywords:["booking","document","baggage","passenger","flight"],sample:"Ground staff should check the passenger's booking and required travel documents, follow baggage rules, and provide the correct boarding pass."},
+ {title:"Day 3 • Cabin crew responsibilities",lesson:"Cabin crew members are responsible for safety and security in the cabin as well as passenger service. They complete safety checks, explain procedures and respond to onboard situations using their training.",fact:"Safety duties take priority over service duties. Cabin crew follow approved procedures and the instructions of the flight crew.",question:"Why is passenger safety the first priority for cabin crew?",keywords:["safety","emergency","procedure","passenger"],sample:"Passenger safety comes first because cabin crew are trained to prevent and respond to risks, follow safety procedures and help passengers during emergencies."},
+ {title:"Day 4 • Customer service",lesson:"Good airline customer service means listening carefully, communicating clearly, showing respect and explaining available options honestly. Staff must follow company policy while helping passengers.",fact:"When a passenger is upset, remain calm, listen without interrupting, confirm the problem and explain the next practical step.",question:"How would you handle an upset passenger whose flight is delayed?",keywords:["listen","calm","apolog","explain","option","update"],sample:"I would stay calm, listen to the passenger, acknowledge their concern, check the latest verified information and explain the available options clearly."},
+ {title:"Day 5 • Ticketing and reservations",lesson:"Reservation teams create and manage bookings. A Passenger Name Record (PNR) contains booking information. Staff must enter names and travel details accurately and explain fare conditions clearly.",fact:"PNR means Passenger Name Record. Always follow the airline or system procedure when correcting booking details.",question:"What does PNR stand for, and why is accuracy important?",keywords:["passenger name record","booking","accurate","detail"],sample:"PNR stands for Passenger Name Record. Accuracy is important because booking details must match travel documents and the passenger's itinerary."},
+ {title:"Day 6 • Ramp safety and dangerous goods",lesson:"Ramp teams work around aircraft and ground equipment. They follow safety zones, communication procedures and personal protective equipment requirements. Dangerous goods must be identified and handled under applicable rules.",fact:"Never touch or move an unknown item near an aircraft. Keep a safe distance and report it immediately through the correct airport procedure.",question:"What would you do if you noticed an unsafe item or condition near an aircraft?",keywords:["safe","distance","report","supervisor","procedure"],sample:"I would not touch it. I would keep clear, warn others if safe to do so, and report it immediately to the supervisor or appropriate airport team."},
+ {title:"Day 7 • Teamwork and communication",lesson:"Airline operations depend on coordination between ground staff, cabin crew, pilots, security, baggage teams and operations control. Clear, timely and accurate communication helps prevent mistakes.",fact:"Use the correct reporting channel and confirm important information rather than relying on assumptions.",question:"Why is teamwork important in the airline industry?",keywords:["team","communication","safety","coordination","passenger"],sample:"Teamwork is important because many departments coordinate to operate flights safely, support passengers and manage changes. Clear communication reduces mistakes."}
+];
+function loadDailyAirlineLesson(){
+ const start=new Date(new Date().getFullYear(),0,1);
+ const day=Math.floor((new Date()-start)/86400000);
+ const lesson=dailyAirlineLessons[day%dailyAirlineLessons.length];
+ $('dailyTopicTitle').textContent=lesson.title;
+ $('dailyTopicLesson').textContent=lesson.lesson;
+ $('dailyTopicFact').textContent=lesson.fact;
+ $('dailyKnowledgeQuestion').textContent=lesson.question;
+ $('checkDailyKnowledge').onclick=()=>{
+  const answer=$('dailyKnowledgeAnswer').value.trim().toLowerCase();
+  if(!answer){$('dailyKnowledgeFeedback').innerHTML='<div class="notice">Write a short answer first.</div>';return;}
+  const hits=lesson.keywords.filter(k=>answer.includes(k)).length;
+  const score=Math.round(hits/lesson.keywords.length*100);
+  $('dailyKnowledgeFeedback').innerHTML='<div class="result"><strong>Knowledge check: '+score+'% keyword match</strong><p>'+(score>=50?'Good effort. Compare your answer with the key points below.':'Keep learning. Read the lesson again and try to include the important points.')+'</p><p><strong>Sample answer:</strong> '+lesson.sample+'</p><small>This is a prepared self-check, not an AI-generated assessment.</small></div>';
+  const saved=JSON.parse(localStorage.getItem('skygrowDailyKnowledge')||'{}');
+  saved[new Date().toISOString().slice(0,10)]={score,topic:lesson.title};
+  localStorage.setItem('skygrowDailyKnowledge',JSON.stringify(saved));
+ };
+}
 const interviewQuestions={
  all:["Tell me about yourself and why you want to build a career in the airline industry.","What does excellent customer service mean to you?","How would you handle an upset passenger?","What are your strengths, and how would they help you in an airline role?"],
  ground:["Why do you want to work as airport ground staff?","How would you assist a passenger who has missed the check-in deadline?","What steps would you take if a passenger's baggage was delayed?","How would you manage a long queue while remaining polite and accurate?"],
@@ -352,7 +390,7 @@ $('submitInterviewAnswer').addEventListener('click',()=>{
  $('interviewFeedback').innerHTML='<div class="result"><strong>Practice review</strong><p>'+note+'</p><p>Answer length: '+words+' words.</p><small>This is a basic on-page practice check, not an AI assessment. Personalised AI feedback will be enabled after we connect a secure AI service.</small></div>';
 });
 
-updateHome();showSpeakTimer();showFocusTimer();
+loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
 </script>
 </body>
 </html>
