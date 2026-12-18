@@ -41,7 +41,12 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
 .entry-hero h1{max-width:650px;margin:20px 0 12px;font-size:clamp(2.1rem,6vw,4rem);line-height:1.06;letter-spacing:-1.5px}.entry-hero h1 span{color:#ffd071}.entry-hero p{max-width:570px;color:#e0edf5;font-size:1.05rem}
 .entry-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.entry-actions .btn{padding:13px 19px}.entry-actions .btn.light{background:#fff;color:#10243a}
 .entry-benefits{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.entry-benefits span{font-size:.82rem;color:#e5f2f8;background:#ffffff15;border:1px solid #ffffff25;border-radius:10px;padding:8px 11px}
-@media(max-width:600px){.entry-hero{border-radius:18px}.entry-hero:after{right:-2%;top:8%;opacity:.7}}
+
+.topic-photo{width:100%;height:210px;object-fit:cover;display:block;border-radius:14px;margin:14px 0 18px;background:#eaf1f6}
+.topic-photo.small{height:145px;margin:0 0 14px}
+.topic-caption{font-size:.82rem;color:var(--muted);margin:-10px 0 16px}
+@media(max-width:600px){.topic-photo{height:175px}.topic-photo.small{height:135px}}
+
 
 /* Aviation photo background for the welcome banner */
 .entry-hero{
@@ -114,6 +119,8 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
 
 <section id="aviation" class="tab hidden">
  <article class="card">
+  <img class="topic-photo" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=80" alt="Passenger aircraft flying above the clouds" loading="lazy">
+  <p class="topic-caption">Explore aircraft, airport operations and aviation safety.</p>
   <div class="eyebrow">Aviation basics</div><h2>Learn one concept at a time</h2>
   <p class="muted">Read the short explanation, then explain it aloud without looking.</p>
   <details class="lesson"><summary>1. What is an airport ramp?</summary><p>The ramp (also called the apron) is the area where aircraft are parked for activities such as boarding, unloading baggage, refuelling and servicing. Staff working there must follow safety rules and wear required personal protective equipment (PPE).</p><span class="tag">Remember: apron = aircraft parking and servicing area</span></details>
@@ -128,6 +135,8 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
 
 <section id="speak" class="tab hidden">
  <article class="card">
+  <img class="topic-photo" src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=80" alt="People communicating and practising together" loading="lazy">
+  <p class="topic-caption">Build confidence through clear communication and daily speaking practice.</p>
   <div class="eyebrow">Speaking practice</div><h2>Speak for one minute</h2>
   <p>Choose a prompt. Speak clearly and slowly. You can record yourself using your phone's voice recorder, then listen back.</p>
   <div class="field"><label for="speakPrompt">Today's speaking prompt</label><select id="speakPrompt"><option>Introduce yourself and explain why you are interested in aviation.</option><option>Describe the steps a passenger follows from check-in to boarding.</option><option>Explain why safety is important at an airport.</option><option>Describe your favourite airport job and why.</option><option>Explain what good customer service means to you.</option></select></div>
@@ -140,12 +149,12 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
 
 <section id="readwrite" class="tab hidden">
  <div class="grid">
-  <article class="card"><div class="eyebrow">Reading practice</div><h2>Read with understanding</h2>
+  <article class="card"><img class="topic-photo small" src="https://images.unsplash.com/photo-1506880018603-83d5b814b5a6?auto=format&fit=crop&w=1000&q=80" alt="Books for reading practice" loading="lazy"><div class="eyebrow">Reading practice</div><h2>Read with understanding</h2>
    <p>Airport customer service staff help passengers understand travel processes, find the correct counters and gates, and get assistance when needed. Clear communication, patience and a helpful attitude are important. Staff should give accurate information and ask a supervisor when they are unsure.</p>
    <div class="field"><label for="readingAnswer">Question: Name two qualities that are important in airport customer service.</label><input id="readingAnswer" placeholder="Write two qualities"></div>
    <button class="btn primary" onclick="checkReading()">Check my answer</button><div id="readingResult" aria-live="polite"></div>
   </article>
-  <article class="card"><div class="eyebrow">Writing practice</div><h2>Write a short paragraph</h2>
+  <article class="card"><img class="topic-photo small" src="https://images.unsplash.com/photo-1455390582262-044c430e9398?auto=format&fit=crop&w=1000&q=80" alt="Notebook and pen for writing practice" loading="lazy"><div class="eyebrow">Writing practice</div><h2>Write a short paragraph</h2>
    <p>Topic: <strong>Why I want to build a career in aviation</strong></p>
    <div class="field"><label for="writingText">Write 4–6 sentences</label><textarea id="writingText" placeholder="I want to work in aviation because..."></textarea></div>
    <button class="btn primary" onclick="checkWriting()">Get a writing checklist</button><div id="writingResult" aria-live="polite"></div>
@@ -155,6 +164,8 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
 
 <section id="focus" class="tab hidden">
  <article class="card">
+  <img class="topic-photo" src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1400&q=80" alt="Study desk with notes for a focused learning session" loading="lazy">
+  <p class="topic-caption">Create a quiet space, choose one task and focus until the timer ends.</p>
   <div class="eyebrow">Reduce scrolling</div><h2>Short focus session</h2>
   <p>Choose a small offline-friendly activity. Put distracting apps away while the timer runs.</p>
   <div class="row"><div><div class="big" id="focusDisplay">05:00</div><div class="muted">Focus countdown</div></div><div><button class="btn primary" onclick="startFocus()">Start 5 minutes</button><button class="btn" onclick="resetFocus()">Reset</button></div></div>
