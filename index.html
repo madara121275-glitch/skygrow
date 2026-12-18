@@ -253,6 +253,7 @@ body.dark-mode nav#mainMenu{background:#1e293b}
   <article class="card"><div class="eyebrow">Activities completed</div><div class="big" id="progressActivities">0</div><p class="muted">Recorded learning activities today</p></article>
   <article class="card"><div class="eyebrow">Focus minutes</div><div class="big" id="progressMinutes">0</div><p class="muted">Completed focus sessions today</p></article>
   <article class="card"><div class="eyebrow">Learning days</div><div class="big" id="progressDays">1</div><p class="muted">Days with a recorded visit</p></article>
+  <article class="card"><div class="eyebrow">Interview practice</div><div class="big" id="progressInterviewReviews">0</div><p class="muted">AI answer reviews saved on this browser</p></article>
  </div>
  <article class="card" style="margin-top:16px"><div class="row"><div><h3>Last 7 days</h3><p class="muted">Daily learning activity</p></div><span class="tag">On this browser</span></div><div id="weeklyProgressChart" class="weekly-chart" aria-label="Activity graph for the last seven days"></div><p class="muted" style="font-size:.82rem">Your activity is currently stored in this browser only. It is not yet synced between student devices or to the admin dashboard.</p></article>
  <article class="card" style="margin-top:16px"><h3>Keep growing</h3><p>Complete an aviation lesson, practise speaking, write a reflection or finish a focus session to build your learning record.</p><button class="btn primary" type="button" onclick="showTab('aviation')">Continue learning</button></article>
@@ -310,6 +311,22 @@ body.dark-mode nav#mainMenu{background:#1e293b}
   <div class="eyebrow">SkyGrow career preparation</div><h2>AI Airline Interview Academy</h2>
   <p class="muted">Practise interviews for airline roles. Choose a department, listen to a question, then type or speak your answer.</p>
   <div class="notice"><strong>SkyGrow AI Interview Coach:</strong> Practise with airline questions and receive personalised AI feedback after the secure AI service is activated. Your answers are sent securely for review; never enter passwords or sensitive identity details.</div>
+  <section class="lesson" aria-labelledby="academyRoadmapTitle">
+   <div class="eyebrow">YOUR DAILY CAREER PLAN</div><h3 id="academyRoadmapTitle">SkyGrow Airline Career Academy</h3>
+   <p class="muted">A guided path combining aviation knowledge, practical skills and interview confidence.</p>
+   <div class="grid">
+    <div class="card"><div class="eyebrow">WEEK 1</div><strong>Aviation foundations</strong><p class="muted">Airports, airlines, check-in, boarding and passenger journey.</p></div>
+    <div class="card"><div class="eyebrow">WEEK 2</div><strong>Airport departments</strong><p class="muted">Ground staff, cabin crew, ticketing, baggage and operations.</p></div>
+    <div class="card"><div class="eyebrow">WEEK 3</div><strong>Safety & service</strong><p class="muted">Ramp safety, PPE, dangerous goods awareness and customer care.</p></div>
+    <div class="card"><div class="eyebrow">WEEK 4</div><strong>Career readiness</strong><p class="muted">Communication, teamwork, CV preparation and mock interviews.</p></div>
+   </div>
+   <div class="row" style="margin-top:16px"><div><strong>Today's academy checklist</strong><p class="muted" style="margin:3px 0">Complete all three steps to finish today's learning session.</p></div><span class="tag" id="academyDayStatus">0 of 3 completed</span></div>
+   <div class="progress"><span id="academyDayProgress"></span></div>
+   <div class="field"><label><input id="academyTaskLearn" type="checkbox" style="width:auto;margin-right:8px">1. Read today's aviation lesson</label></div>
+   <div class="field"><label><input id="academyTaskQuiz" type="checkbox" style="width:auto;margin-right:8px">2. Complete today's knowledge check</label></div>
+   <div class="field"><label><input id="academyTaskInterview" type="checkbox" style="width:auto;margin-right:8px">3. Practise and review an interview answer</label></div>
+   <p class="muted" id="academyEncouragement" aria-live="polite">Small daily steps build strong aviation careers.</p>
+  </section>
   <div class="lesson" id="dailyAirlineLesson" style="margin:16px 0">
    <div class="eyebrow">Today's airline knowledge • Daily challenge</div>
    <h3 id="dailyTopicTitle">Loading today's topic…</h3>
@@ -437,7 +454,7 @@ let history=getHistory();
 function recordVisit(){history[today]=history[today]||{logins:0,activities:0,minutes:0};if(!sessionStorage.getItem('skygrowVisited')){history[today].logins=(history[today].logins||0)+1;sessionStorage.setItem('skygrowVisited','yes')}localStorage.setItem('skygrowHistory',JSON.stringify(history))}
 function saveData(){localStorage.setItem('skygrowData',JSON.stringify(data));history[today]=history[today]||{logins:0,activities:0,minutes:0};history[today].activities=data.activities;history[today].minutes=data.minutes;localStorage.setItem('skygrowHistory',JSON.stringify(history));updateHome();updateProgress()}
 function updateHome(){$('streakPoints').textContent=data.activities;$('minutesToday').textContent=data.minutes;$('dailyProgress').style.width=Math.min(100,data.minutes/20*100)+'%'}
-function updateProgress(){if(!$('progressLogins'))return;const days=Object.keys(history).filter(d=>{const age=(new Date(today)-new Date(d))/86400000;return age>=0&&age<7});$('progressLogins').textContent=(history[today]?.logins)||0;$('progressActivities').textContent=data.activities;$('progressMinutes').textContent=data.minutes;$('progressDays').textContent=days.length;const chart=$('weeklyProgressChart');chart.innerHTML='';const labels=[];for(let i=6;i>=0;i--){const dt=new Date(today+'T12:00:00');dt.setDate(dt.getDate()-i);const key=dt.toISOString().slice(0,10);labels.push({key,label:dt.toLocaleDateString('en',{weekday:'short'}),v:history[key]?.activities||0})}const max=Math.max(1,...labels.map(x=>x.v));labels.forEach(x=>{const wrap=document.createElement('div');wrap.className='weekly-bar-wrap';const val=document.createElement('strong');val.textContent=x.v;const bar=document.createElement('div');bar.className='weekly-bar';bar.style.height=Math.max(3,x.v/max*72)+'%';const day=document.createElement('small');day.textContent=x.label;wrap.append(val,bar,day);chart.appendChild(wrap)})}
+function updateProgress(){if(!$('progressLogins'))return;const reviewList=JSON.parse(localStorage.getItem('skygrowInterviewReviews')||'[]');$('progressInterviewReviews').textContent=reviewList.length;const days=Object.keys(history).filter(d=>{const age=(new Date(today)-new Date(d))/86400000;return age>=0&&age<7});$('progressLogins').textContent=(history[today]?.logins)||0;$('progressActivities').textContent=data.activities;$('progressMinutes').textContent=data.minutes;$('progressDays').textContent=days.length;const chart=$('weeklyProgressChart');chart.innerHTML='';const labels=[];for(let i=6;i>=0;i--){const dt=new Date(today+'T12:00:00');dt.setDate(dt.getDate()-i);const key=dt.toISOString().slice(0,10);labels.push({key,label:dt.toLocaleDateString('en',{weekday:'short'}),v:history[key]?.activities||0})}const max=Math.max(1,...labels.map(x=>x.v));labels.forEach(x=>{const wrap=document.createElement('div');wrap.className='weekly-bar-wrap';const val=document.createElement('strong');val.textContent=x.v;const bar=document.createElement('div');bar.className='weekly-bar';bar.style.height=Math.max(3,x.v/max*72)+'%';const day=document.createElement('small');day.textContent=x.label;wrap.append(val,bar,day);chart.appendChild(wrap)})}
 function showTab(tab){const mainEl=document.querySelector('main');const keepY=window.scrollY;mainEl.style.minHeight=Math.max(mainEl.offsetHeight,keepY+window.innerHeight-mainEl.offsetTop)+'px';document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='progress')updateProgress()}
 recordVisit();
 document.querySelectorAll('nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
@@ -507,7 +524,28 @@ const dailyAirlineLessons=[
  {title:"Day 6 • Ramp safety and dangerous goods",lesson:"Ramp teams work around aircraft and ground equipment. They follow safety zones, communication procedures and personal protective equipment requirements. Dangerous goods must be identified and handled under applicable rules.",fact:"Never touch or move an unknown item near an aircraft. Keep a safe distance and report it immediately through the correct airport procedure.",question:"What would you do if you noticed an unsafe item or condition near an aircraft?",keywords:["safe","distance","report","supervisor","procedure"],sample:"I would not touch it. I would keep clear, warn others if safe to do so, and report it immediately to the supervisor or appropriate airport team."},
  {title:"Day 7 • Teamwork and communication",lesson:"Airline operations depend on coordination between ground staff, cabin crew, pilots, security, baggage teams and operations control. Clear, timely and accurate communication helps prevent mistakes.",fact:"Use the correct reporting channel and confirm important information rather than relying on assumptions.",question:"Why is teamwork important in the airline industry?",keywords:["team","communication","safety","coordination","passenger"],sample:"Teamwork is important because many departments coordinate to operate flights safely, support passengers and manage changes. Clear communication reduces mistakes."}
 ];
+function getAcademyDay(){try{return JSON.parse(localStorage.getItem('skygrowAcademyDays')||'{}')}catch(_){return {}}}
+function updateAcademyChecklist(){
+ const saved=getAcademyDay()[today]||{};
+ const ids=['academyTaskLearn','academyTaskQuiz','academyTaskInterview'];
+ ids.forEach(id=>{const el=$(id);if(el)el.checked=!!saved[id]});
+ const done=ids.filter(id=>saved[id]).length;
+ $('academyDayStatus').textContent=done+' of 3 completed';
+ $('academyDayProgress').style.width=(done/3*100)+'%';
+ $('academyEncouragement').textContent=done===3?'Excellent work! You completed today’s SkyGrow academy session. Come back tomorrow for the next lesson.':done===0?'Start with today’s aviation lesson, then complete the quiz and interview practice.':'Good progress. Complete the remaining step'+(3-done===1?'':'s')+' to finish today’s academy session.';
+}
+function setAcademyTask(id){
+ const saved=getAcademyDay();saved[today]=saved[today]||{};
+ saved[today][id]=$(id).checked;
+ localStorage.setItem('skygrowAcademyDays',JSON.stringify(saved));
+ updateAcademyChecklist();
+}
+function markAcademyTask(id){
+ const el=$(id);if(el&&!el.checked){el.checked=true;setAcademyTask(id);}
+}
 function loadDailyAirlineLesson(){
+ updateAcademyChecklist();
+ $('academyTaskLearn').addEventListener('change',()=>setAcademyTask('academyTaskLearn'));
  const start=new Date(new Date().getFullYear(),0,1);
  const day=Math.floor((new Date()-start)/86400000);
  const lesson=dailyAirlineLessons[day%dailyAirlineLessons.length];
@@ -524,6 +562,7 @@ function loadDailyAirlineLesson(){
   const saved=JSON.parse(localStorage.getItem('skygrowDailyKnowledge')||'{}');
   saved[new Date().toISOString().slice(0,10)]={score,topic:lesson.title};
   localStorage.setItem('skygrowDailyKnowledge',JSON.stringify(saved));
+  markAcademyTask('academyTaskQuiz');
  };
 }
 const interviewQuestions={
@@ -587,7 +626,8 @@ $('submitInterviewAnswer').addEventListener('click',async()=>{
   const list=(items)=>Array.isArray(items)?items.map(item=>'<li>'+safe(item)+'</li>').join(''):'';
   $('interviewFeedback').innerHTML='<div class="result"><h3>AI Interview Coach review</h3><p><strong>Score: '+safe(data.score)+'/10</strong></p><h4>What you did well</h4><ul>'+list(data.strengths)+'</ul><h4>How to improve</h4><ul>'+list(data.improvements)+'</ul><h4>Sample stronger answer</h4><p>'+safe(data.corrected_answer).replace(/\n/g,'<br>')+'</p><p><strong>Coach tip:</strong> '+safe(data.tip)+'</p></div>';
   status.textContent='Your AI review is ready. Read the feedback and try the answer again.';
-  try{const history=JSON.parse(localStorage.getItem('skygrowInterviewReviews')||'[]');history.push({date:new Date().toISOString(),role:$('interviewRole').value,score:data.score});localStorage.setItem('skygrowInterviewReviews',JSON.stringify(history.slice(-30)));}catch(_){}
+  try{const history=JSON.parse(localStorage.getItem('skygrowInterviewReviews')||'[]');history.push({date:new Date().toISOString(),role:$('interviewRole').value,score:data.score});localStorage.setItem('skygrowInterviewReviews',JSON.stringify(history.slice(-30)));
+   markAcademyTask('academyTaskInterview');}catch(_){}
  }catch(error){
   console.error('SkyGrow AI Coach:',error);
   status.textContent='AI feedback is not connected yet. The secure service must be deployed and its API secret configured. Your practice question is still available.';
