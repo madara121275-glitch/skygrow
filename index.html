@@ -787,8 +787,25 @@ loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
 (function(){
  const $=id=>document.getElementById(id);
  const todayKey=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
- const cacheKey='skygrowDailyNews_v2_'+todayKey;
+ const cacheKey='skygrowDailyNews_v3_'+todayKey;
  const fallbackImage='https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85';
+ function extractNewsImage(item){
+  const direct=item.thumbnail||item.enclosure?.link||item.enclosure?.url||item['media:thumbnail']?.url||item['media:content']?.url;
+  if(direct&&/^https?:\\/\\//i.test(direct))return direct;
+  const html=item.content||item.description||'';
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const embedded=doc.querySelector('img[src]');
+  const src=embedded?.getAttribute('src');
+  if(src&&/^https?:\\/\\//i.test(src))return src;
+  const title=(item.title||'').toLowerCase();
+  const choices=[
+   {terms:['airport','terminal','runway'],url:'https://images.unsplash.com/photo-1569154941061-e231b4725ef1?auto=format&fit=crop&w=1400&q=85'},
+   {terms:['cabin','passenger','flight attendant','inflight'],url:'https://images.unsplash.com/photo-1542296332-2e4473faf563?auto=format&fit=crop&w=1400&q=85'},
+   {terms:['boeing','airbus','aircraft','airline','flight','plane'],url:'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85'}
+  ];
+  const match=choices.find(choice=>choice.terms.some(term=>title.includes(term)));
+  return match?.url||'https://images.unsplash.com/photo-1517479149777-5f3b1511d5a4?auto=format&fit=crop&w=1400&q=85';
+ }
  let dailyStory=null;
  function renderStory(item){
   dailyStory=item;
@@ -851,7 +868,7 @@ loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
    const item=items[0];
    const cleanText=value=>{const doc=new DOMParser().parseFromString(value||'','text/html');return (doc.body.textContent||'').replace(/\s+/g,' ').trim();};
    const articleText=cleanText(item.content||item.description||'');
-   const story={title:item.title.replace(/\s+-\s+[^-]+$/,'').trim(),description:cleanText(item.description||item.content||'').slice(0,420),articleText:articleText.slice(0,5000),link:item.link,source:item.author||data.feed?.title||'news publisher',image:item.thumbnail||item.enclosure?.link||fallbackImage};
+   const story={title:item.title.replace(/\s+-\s+[^-]+$/,'').trim(),description:cleanText(item.description||item.content||'').slice(0,420),articleText:articleText.slice(0,5000),link:item.link,source:item.author||data.feed?.title||'news publisher',image:extractNewsImage(item)};
    localStorage.setItem(cacheKey,JSON.stringify(story));
    renderStory(story);
   }catch(error){
