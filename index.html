@@ -753,13 +753,44 @@ $('readQuestion').addEventListener('click',()=>{
 $('voiceAnswer').addEventListener('click',()=>{
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SpeechRecognition){$('voiceStatus').textContent='Voice typing is not available in this browser. Please use Chrome or type your answer.';return;}
- if(recognition){recognition.stop();recognition=null;}
- recognition=new SpeechRecognition();recognition.lang='en-IN';recognition.interimResults=false;recognition.maxAlternatives=1;
- $('voiceStatus').textContent='Listening… Please speak clearly.';
- recognition.onresult=(event)=>{const spoken=event.results[0][0].transcript;$('interviewAnswer').value=($('interviewAnswer').value+' '+spoken).trim();$('voiceStatus').textContent='Your spoken answer has been added. You can edit it before reviewing.';};
- recognition.onerror=(event)=>{$('voiceStatus').textContent='Voice input error: '+event.error+'. You can type your answer instead.';};
- recognition.onend=()=>{recognition=null;};
- recognition.start();
+ if(recognition){try{recognition.stop();}catch(_){} recognition=null;}
+ const activeRecognition=new SpeechRecognition();
+ recognition=activeRecognition;
+ activeRecognition.lang='en-IN';
+ activeRecognition.continuous=false;
+ activeRecognition.interimResults=false;
+ activeRecognition.maxAlternatives=1;
+ const captured=[];
+ const seen=new Set();
+ let committed=false;
+ $('voiceStatus').textContent='Listening… Please speak clearly. Speak once, then pause.';
+ activeRecognition.onresult=(event)=>{
+  for(let i=event.resultIndex||0;i<event.results.length;i++){
+   const result=event.results[i];
+   if(!result.isFinal||!result[0])continue;
+   const spoken=String(result[0].transcript||'').trim();
+   const key=spoken.toLowerCase().replace(/\\s+/g,' ').replace(/[.,!?;:]+$/,'');
+   if(spoken&&key&&!seen.has(key)){seen.add(key);captured.push(spoken);}
+  }
+ };
+ activeRecognition.onerror=(event)=>{
+  $('voiceStatus').textContent='Voice input error: '+event.error+'. You can type your answer instead.';
+ };
+ activeRecognition.onend=()=>{
+  if(recognition===activeRecognition)recognition=null;
+  if(committed)return;
+  committed=true;
+  const spoken=captured.join(' ').trim();
+  if(spoken){
+   const answer=$('interviewAnswer');
+   answer.value=[answer.value.trim(),spoken].filter(Boolean).join(' ');
+   $('voiceStatus').textContent='Voice answer added once. You can edit it before reviewing.';
+  }else if($('voiceStatus').textContent.startsWith('Listening')){
+   $('voiceStatus').textContent='No speech was captured. Please try again or type your answer.';
+  }
+ };
+ try{activeRecognition.start();}
+ catch(error){if(recognition===activeRecognition)recognition=null;$('voiceStatus').textContent='Could not start voice input. Please try again or type your answer.';}
 });
 $('submitInterviewAnswer').addEventListener('click',async()=>{
  const answer=$('interviewAnswer').value.trim();
