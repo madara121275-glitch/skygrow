@@ -212,7 +212,6 @@ body.dark-mode nav#mainMenu{background:#1e293b}
 <button data-tab="interview"><span class="nav-ico">✦</span> Interview academy</button>
 <button data-tab="focus"><span class="nav-ico">◷</span> Focus timer</button>
 <div class="side-label">MY ACCOUNT</div>
-<button data-tab="ai-check"><span class="nav-ico">✧</span> AI system check</button>
 <button data-tab="progress"><span class="nav-ico">▥</span> My progress</button>
 <button data-tab="account"><span class="nav-ico">◎</span> Login / account</button>
 <div class="side-footer"><span class="online-dot"></span> Your learning space</div>
@@ -275,15 +274,7 @@ body.dark-mode nav#mainMenu{background:#1e293b}
  <article class="card"><h3>Today's story is on your Home page</h3><p>Open Overview to read the selected story, view its source and complete the three related learning questions. SkyGrow keeps the daily briefing focused on one story rather than a headline feed.</p><button class="btn primary" type="button" onclick="showTab('home')">Go to today's story</button></article>
 </section>
 
-<section id="ai-check" class="tab hidden">
- <div class="page-heading"><div><div class="eyebrow">SKYGROW SERVICE MONITOR</div><h2>AI Quality Checker</h2><p class="muted">Run real test requests to check whether SkyGrow’s AI services respond with the information students need.</p></div></div>
- <article class="card">
-  <div class="notice"><strong>Before testing:</strong> Sign in to SkyGrow. These checks send sample practice text to your secure AI services; they do not use or inspect student answers.</div>
-  <button class="btn primary" id="runAiSystemCheck" type="button">Run all AI tests</button>
-  <p class="muted" id="aiSystemCheckStatus" aria-live="polite">Not tested yet. Select “Run all AI tests” to begin.</p>
-  <div class="grid" style="margin-top:16px">
-   <section class="card"><div class="eyebrow">TEST 01</div><h3>AI Interview Coach</h3><p class="muted">Checks score, strengths, improvements, corrected answer and coaching tip.</p><p id="coachHealthResult" class="tag">Not tested</p></section>
-   <section class="card"><div class="eyebrow">TEST 02</div><h3>AI News Simplifier</h3><p class="muted">Checks simple headline, summary, article and aviation vocabulary.</p><p id="newsHealthResult" class="tag">Not tested</p></section>
+<section class="card"><div class="eyebrow">TEST 02</div><h3>AI News Simplifier</h3><p class="muted">Checks simple headline, summary, article and aviation vocabulary.</p><p id="newsHealthResult" class="tag">Not tested</p></section>
    <section class="card"><div class="eyebrow">TEST 03</div><h3>AI Aviation Speaking Coach</h3><p class="muted">Checks English feedback, aviation knowledge review and a model answer.</p><p id="speakingHealthResult" class="tag">Not tested</p></section>
   </div>
   <p class="muted" style="font-size:.84rem">A passing test confirms that the service responded correctly to this sample at test time. It does not guarantee every future answer is factually perfect.</p>
