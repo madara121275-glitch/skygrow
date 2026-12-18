@@ -211,6 +211,7 @@ body.dark-mode nav#mainMenu{background:#1e293b}
 <button data-tab="interview"><span class="nav-ico">✦</span> Interview academy</button>
 <button data-tab="focus"><span class="nav-ico">◷</span> Focus timer</button>
 <div class="side-label">MY ACCOUNT</div>
+<button data-tab="ai-check"><span class="nav-ico">✧</span> AI system check</button>
 <button data-tab="progress"><span class="nav-ico">▥</span> My progress</button>
 <button data-tab="account"><span class="nav-ico">◎</span> Login / account</button>
 <div class="side-footer"><span class="online-dot"></span> Your learning space</div>
@@ -271,6 +272,20 @@ body.dark-mode nav#mainMenu{background:#1e293b}
 <section id="news" class="tab hidden">
  <div class="page-heading"><div><div class="eyebrow">ONE IMPORTANT STORY A DAY</div><h2>Daily Aviation News & Quiz</h2><p class="muted">The same selected story and learning questions are shown to all students each day.</p></div></div>
  <article class="card"><h3>Today's story is on your Home page</h3><p>Open Overview to read the selected story, view its source and complete the three related learning questions. SkyGrow keeps the daily briefing focused on one story rather than a headline feed.</p><button class="btn primary" type="button" onclick="showTab('home')">Go to today's story</button></article>
+</section>
+
+<section id="ai-check" class="tab hidden">
+ <div class="page-heading"><div><div class="eyebrow">SKYGROW SERVICE MONITOR</div><h2>AI Quality Checker</h2><p class="muted">Run real test requests to check whether SkyGrow’s AI services respond with the information students need.</p></div></div>
+ <article class="card">
+  <div class="notice"><strong>Before testing:</strong> Sign in to SkyGrow. These checks send sample practice text to your secure AI services; they do not use or inspect student answers.</div>
+  <button class="btn primary" id="runAiSystemCheck" type="button">Run all AI tests</button>
+  <p class="muted" id="aiSystemCheckStatus" aria-live="polite">Not tested yet. Select “Run all AI tests” to begin.</p>
+  <div class="grid" style="margin-top:16px">
+   <section class="card"><div class="eyebrow">TEST 01</div><h3>AI Interview Coach</h3><p class="muted">Checks score, strengths, improvements, corrected answer and coaching tip.</p><p id="coachHealthResult" class="tag">Not tested</p></section>
+   <section class="card"><div class="eyebrow">TEST 02</div><h3>AI News Simplifier</h3><p class="muted">Checks simple headline, summary, article and aviation vocabulary.</p><p id="newsHealthResult" class="tag">Not tested</p></section>
+  </div>
+  <p class="muted" style="font-size:.84rem">A passing test confirms that the service responded correctly to this sample at test time. It does not guarantee every future answer is factually perfect.</p>
+ </article>
 </section>
 
 <section id="progress" class="tab hidden">
@@ -483,6 +498,40 @@ function saveData(){localStorage.setItem('skygrowData',JSON.stringify(data));his
 function updateHome(){$('streakPoints').textContent=data.activities;$('minutesToday').textContent=data.minutes;$('dailyProgress').style.width=Math.min(100,data.minutes/20*100)+'%'}
 function updateProgress(){if(!$('progressLogins'))return;const reviewList=JSON.parse(localStorage.getItem('skygrowInterviewReviews')||'[]');$('progressInterviewReviews').textContent=reviewList.length;const days=Object.keys(history).filter(d=>{const age=(new Date(today)-new Date(d))/86400000;return age>=0&&age<7});$('progressLogins').textContent=(history[today]?.logins)||0;$('progressActivities').textContent=data.activities;$('progressMinutes').textContent=data.minutes;$('progressDays').textContent=days.length;const chart=$('weeklyProgressChart');chart.innerHTML='';const labels=[];for(let i=6;i>=0;i--){const dt=new Date(today+'T12:00:00');dt.setDate(dt.getDate()-i);const key=dt.toISOString().slice(0,10);labels.push({key,label:dt.toLocaleDateString('en',{weekday:'short'}),v:history[key]?.activities||0})}const max=Math.max(1,...labels.map(x=>x.v));labels.forEach(x=>{const wrap=document.createElement('div');wrap.className='weekly-bar-wrap';const val=document.createElement('strong');val.textContent=x.v;const bar=document.createElement('div');bar.className='weekly-bar';bar.style.height=Math.max(3,x.v/max*72)+'%';const day=document.createElement('small');day.textContent=x.label;wrap.append(val,bar,day);chart.appendChild(wrap)})}
 function showTab(tab){const mainEl=document.querySelector('main');const keepY=window.scrollY;mainEl.style.minHeight=Math.max(mainEl.offsetHeight,keepY+window.innerHeight-mainEl.offsetTop)+'px';document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='progress')updateProgress()}
+async function runAiSystemCheck(){
+ const button=$('runAiSystemCheck'),status=$('aiSystemCheckStatus'),coach=$('coachHealthResult'),news=$('newsHealthResult');
+ const set=(el,label)=>{el.textContent=label;el.className='tag';};
+ button.disabled=true;button.textContent='Testing AI services…';status.textContent='Checking your SkyGrow login…';set(coach,'Testing…');set(news,'Testing…');
+ try{
+  const client=window.skyGrowSupabase;
+  if(!client)throw new Error('SkyGrow secure connection is not ready. Refresh the page and try again.');
+  const {data:{session},error:authError}=await client.auth.getSession();
+  if(authError)throw authError;
+  if(!session){set(coach,'Needs login');set(news,'Needs login');status.textContent='Please sign in to SkyGrow, then run the tests again.';return;}
+  status.textContent='Testing the Interview Coach with a sample airline interview answer…';
+  try{
+   const {data,error}=await client.functions.invoke('skygrow-interview-coach',{body:{question:'How would you help a passenger whose flight is delayed?',answer:'I would listen carefully, stay calm, explain the available information clearly and guide the passenger to the correct airline support desk.',role:'Airport Ground Staff'}});
+   if(error)throw error;
+   const ok=data&&typeof data.score==='number'&&data.score>=1&&data.score<=10&&Array.isArray(data.strengths)&&data.strengths.length>0&&Array.isArray(data.improvements)&&data.improvements.length>0&&typeof data.corrected_answer==='string'&&data.corrected_answer.length>10&&typeof data.tip==='string'&&data.tip.length>0;
+   set(coach,ok?'Working ✓':'Needs attention');
+   if(!ok)throw new Error('The Interview Coach returned an incomplete or incorrectly formatted result.');
+  }catch(err){set(coach,'Not working');console.error('Interview Coach health test:',err);}
+  status.textContent='Testing the News Simplifier with a sample aviation report…';
+  try{
+   const sample='An airport authority has announced improvements to passenger information displays at its terminal. The new displays will provide updated flight information and gate changes to help travellers find the correct departure area. The authority said the work is intended to make the passenger journey clearer.';
+   const {data,error}=await client.functions.invoke('skygrow-news-simplifier',{body:{title:'Airport improves passenger flight information displays',article:sample}});
+   if(error)throw error;
+   const ok=data&&typeof data.simple_title==='string'&&data.simple_title.length>3&&typeof data.summary==='string'&&data.summary.length>10&&typeof data.article==='string'&&data.article.length>20&&Array.isArray(data.key_terms);
+   set(news,ok?'Working ✓':'Needs attention');
+   if(!ok)throw new Error('The News Simplifier returned an incomplete or incorrectly formatted result.');
+  }catch(err){set(news,'Not working');console.error('News Simplifier health test:',err);}
+  const coachOK=coach.textContent==='Working ✓',newsOK=news.textContent==='Working ✓';
+  status.textContent=coachOK&&newsOK?'All tested AI services passed.':(!coachOK&&!newsOK?'Both AI services need attention.':'One AI service passed; the other needs attention.');
+ }catch(err){status.textContent=err.message||'Could not run the AI checks.';}
+ finally{button.disabled=false;button.textContent='Run all AI tests';}
+}
+$('runAiSystemCheck').addEventListener('click',runAiSystemCheck);
+
 recordVisit();
 document.querySelectorAll('nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 
