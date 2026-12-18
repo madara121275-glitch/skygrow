@@ -284,6 +284,7 @@ body.dark-mode nav#mainMenu{background:#1e293b}
   <div class="grid" style="margin-top:16px">
    <section class="card"><div class="eyebrow">TEST 01</div><h3>AI Interview Coach</h3><p class="muted">Checks score, strengths, improvements, corrected answer and coaching tip.</p><p id="coachHealthResult" class="tag">Not tested</p></section>
    <section class="card"><div class="eyebrow">TEST 02</div><h3>AI News Simplifier</h3><p class="muted">Checks simple headline, summary, article and aviation vocabulary.</p><p id="newsHealthResult" class="tag">Not tested</p></section>
+   <section class="card"><div class="eyebrow">TEST 03</div><h3>AI Aviation Speaking Coach</h3><p class="muted">Checks English feedback, aviation knowledge review and a model answer.</p><p id="speakingHealthResult" class="tag">Not tested</p></section>
   </div>
   <p class="muted" style="font-size:.84rem">A passing test confirms that the service responded correctly to this sample at test time. It does not guarantee every future answer is factually perfect.</p>
  </article>
@@ -514,36 +515,53 @@ function updateHome(){$('streakPoints').textContent=data.activities;$('minutesTo
 function updateProgress(){if(!$('progressLogins'))return;const reviewList=JSON.parse(localStorage.getItem('skygrowInterviewReviews')||'[]');$('progressInterviewReviews').textContent=reviewList.length;const days=Object.keys(history).filter(d=>{const age=(new Date(today)-new Date(d))/86400000;return age>=0&&age<7});$('progressLogins').textContent=(history[today]?.logins)||0;$('progressActivities').textContent=data.activities;$('progressMinutes').textContent=data.minutes;$('progressDays').textContent=days.length;const chart=$('weeklyProgressChart');chart.innerHTML='';const labels=[];for(let i=6;i>=0;i--){const dt=new Date(today+'T12:00:00');dt.setDate(dt.getDate()-i);const key=dt.toISOString().slice(0,10);labels.push({key,label:dt.toLocaleDateString('en',{weekday:'short'}),v:history[key]?.activities||0})}const max=Math.max(1,...labels.map(x=>x.v));labels.forEach(x=>{const wrap=document.createElement('div');wrap.className='weekly-bar-wrap';const val=document.createElement('strong');val.textContent=x.v;const bar=document.createElement('div');bar.className='weekly-bar';bar.style.height=Math.max(3,x.v/max*72)+'%';const day=document.createElement('small');day.textContent=x.label;wrap.append(val,bar,day);chart.appendChild(wrap)})}
 function showTab(tab){const mainEl=document.querySelector('main');const keepY=window.scrollY;mainEl.style.minHeight=Math.max(mainEl.offsetHeight,keepY+window.innerHeight-mainEl.offsetTop)+'px';document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='progress')updateProgress()}
 async function runAiSystemCheck(){
- const button=$('runAiSystemCheck'),status=$('aiSystemCheckStatus'),coach=$('coachHealthResult'),news=$('newsHealthResult');
+ const button=$('runAiSystemCheck'),status=$('aiSystemCheckStatus');
+ const results={
+  interview:$('coachHealthResult'),
+  news:$('newsHealthResult'),
+  speaking:$('speakingHealthResult')
+ };
  const set=(el,label)=>{el.textContent=label;el.className='tag';};
- button.disabled=true;button.textContent='Testing AI services…';status.textContent='Checking your SkyGrow login…';set(coach,'Testing…');set(news,'Testing…');
+ const checks=[
+  {key:'interview',label:'Interview Coach',name:'skygrow-interview-coach',body:{question:'How would you help a passenger whose flight is delayed?',answer:'I would listen carefully, stay calm, explain the available information clearly and guide the passenger to the correct airline support desk.',role:'Airport Ground Staff'},valid:d=>d&&typeof d.score==='number'&&d.score>=1&&d.score<=10&&Array.isArray(d.strengths)&&d.strengths.length>0&&Array.isArray(d.improvements)&&d.improvements.length>0&&typeof d.corrected_answer==='string'&&d.corrected_answer.length>10&&typeof d.tip==='string'&&d.tip.length>0},
+  {key:'news',label:'News Simplifier',name:'skygrow-news-simplifier',body:{title:'Airport improves passenger flight information displays',article:'An airport authority has announced improvements to passenger information displays at its terminal. The new displays will provide updated flight information and gate changes to help travellers find the correct departure area. The authority said the work is intended to make the passenger journey clearer.'},valid:d=>d&&typeof d.simple_title==='string'&&d.simple_title.length>3&&typeof d.summary==='string'&&d.summary.length>10&&typeof d.article==='string'&&d.article.length>20&&Array.isArray(d.key_terms)},
+  {key:'speaking',label:'Speaking Coach',name:'skygrow-speaking-coach',body:{question:'Why is clear communication important in aviation?',answer:'Clear communication helps airport and airline staff share correct information, support passengers and follow safety procedures.',topic:'general aviation'},valid:d=>d&&typeof d.score==='number'&&d.score>=1&&d.score<=10&&typeof d.feedback==='string'&&d.feedback.length>5&&Array.isArray(d.language_improvements)&&typeof d.aviation_knowledge_check==='string'&&d.aviation_knowledge_check.length>5&&Array.isArray(d.knowledge_points)&&typeof d.model_answer==='string'&&d.model_answer.length>10&&typeof d.next_tip==='string'&&d.next_tip.length>3}
+ ];
+ button.disabled=true;button.textContent='Testing all three AI agents…';
+ status.textContent='Checking your SkyGrow login…';
+ Object.values(results).forEach(el=>set(el,'Waiting…'));
  try{
   const client=window.skyGrowSupabase;
   if(!client)throw new Error('SkyGrow secure connection is not ready. Refresh the page and try again.');
   const {data:{session},error:authError}=await client.auth.getSession();
   if(authError)throw authError;
-  if(!session){set(coach,'Needs login');set(news,'Needs login');status.textContent='Please sign in to SkyGrow, then run the tests again.';return;}
-  status.textContent='Testing the Interview Coach with a sample airline interview answer…';
-  try{
-   const {data,error}=await client.functions.invoke('skygrow-interview-coach',{body:{question:'How would you help a passenger whose flight is delayed?',answer:'I would listen carefully, stay calm, explain the available information clearly and guide the passenger to the correct airline support desk.',role:'Airport Ground Staff'}});
-   if(error)throw error;
-   const ok=data&&typeof data.score==='number'&&data.score>=1&&data.score<=10&&Array.isArray(data.strengths)&&data.strengths.length>0&&Array.isArray(data.improvements)&&data.improvements.length>0&&typeof data.corrected_answer==='string'&&data.corrected_answer.length>10&&typeof data.tip==='string'&&data.tip.length>0;
-   set(coach,ok?'Working ✓':'Needs attention');
-   if(!ok)throw new Error('The Interview Coach returned an incomplete or incorrectly formatted result.');
-  }catch(err){set(coach,'Not working');console.error('Interview Coach health test:',err);}
-  status.textContent='Testing the News Simplifier with a sample aviation report…';
-  try{
-   const sample='An airport authority has announced improvements to passenger information displays at its terminal. The new displays will provide updated flight information and gate changes to help travellers find the correct departure area. The authority said the work is intended to make the passenger journey clearer.';
-   const {data,error}=await client.functions.invoke('skygrow-news-simplifier',{body:{title:'Airport improves passenger flight information displays',article:sample}});
-   if(error)throw error;
-   const ok=data&&typeof data.simple_title==='string'&&data.simple_title.length>3&&typeof data.summary==='string'&&data.summary.length>10&&typeof data.article==='string'&&data.article.length>20&&Array.isArray(data.key_terms);
-   set(news,ok?'Working ✓':'Needs attention');
-   if(!ok)throw new Error('The News Simplifier returned an incomplete or incorrectly formatted result.');
-  }catch(err){set(news,'Not working');console.error('News Simplifier health test:',err);}
-  const coachOK=coach.textContent==='Working ✓',newsOK=news.textContent==='Working ✓';
-  status.textContent=coachOK&&newsOK?'All tested AI services passed.':(!coachOK&&!newsOK?'Both AI services need attention.':'One AI service passed; the other needs attention.');
- }catch(err){status.textContent=err.message||'Could not run the AI checks.';}
- finally{button.disabled=false;button.textContent='Run all AI tests';}
+  if(!session){
+   Object.values(results).forEach(el=>set(el,'Needs login'));
+   status.textContent='Please sign in to SkyGrow, then run all three tests again.';
+   return;
+  }
+  let passed=0;
+  for(const check of checks){
+   set(results[check.key],'Testing…');
+   status.textContent='Testing the '+check.label+'…';
+   try{
+    const {data,error}=await client.functions.invoke(check.name,{body:check.body});
+    if(error)throw error;
+    if(!check.valid(data))throw new Error(check.label+' returned an incomplete response.');
+    set(results[check.key],'Working ✓');
+    passed++;
+   }catch(err){
+    set(results[check.key],'Not working');
+    console.error('SkyGrow '+check.label+' test:',err);
+   }
+  }
+  status.textContent=passed===3?'All three AI agents passed their response checks.':passed+' of 3 AI agents passed. Open the browser console and Supabase Function logs to investigate failed tests.';
+ }catch(err){
+  status.textContent=err.message||'Could not run the AI checks.';
+ }finally{
+  button.disabled=false;
+  button.textContent='Run all three AI tests';
+ }
 }
 $('runAiSystemCheck').addEventListener('click',runAiSystemCheck);
 
