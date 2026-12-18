@@ -705,7 +705,9 @@ loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
    const items=(data.items||[]).filter(x=>x.title&&x.link);
    if(!items.length)throw new Error('No current aviation stories were returned');
    const item=items[0];
-   const story={title:item.title.replace(/\s+-\s+[^-]+$/,'').trim(),description:(item.description||item.content||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim().slice(0,420),link:item.link,source:item.author||data.feed?.title||'Google News',image:item.thumbnail||item.enclosure?.link||fallbackImage};
+   const cleanText=value=>{const doc=new DOMParser().parseFromString(value||'','text/html');return (doc.body.textContent||'').replace(/\s+/g,' ').trim();};
+   const articleText=cleanText(item.content||item.description||'');
+   const story={title:item.title.replace(/\s+-\s+[^-]+$/,'').trim(),description:cleanText(item.description||item.content||'').slice(0,420),articleText:articleText.slice(0,5000),link:item.link,source:item.author||data.feed?.title||'news publisher',image:item.thumbnail||item.enclosure?.link||fallbackImage};
    localStorage.setItem(cacheKey,JSON.stringify(story));
    renderStory(story);
   }catch(error){
