@@ -97,7 +97,7 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
 </section>
 
 <nav aria-label="Main sections">
-<button class="active" data-tab="home">Home</button><button data-tab="aviation">Aviation</button><button data-tab="speak">Speaking</button><button data-tab="readwrite">Reading & Writing</button><button data-tab="focus">Focus time</button>
+<button class="active" data-tab="home">Home</button><button data-tab="aviation">Aviation</button><button data-tab="speak">Speaking</button><button data-tab="readwrite">Reading & Writing</button><button data-tab="interview">AI Interview Academy</button><button data-tab="focus">Focus time</button>
 </nav>
 
 <section id="home" class="tab">
@@ -160,6 +160,28 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
    <button class="btn primary" onclick="checkWriting()">Get a writing checklist</button><div id="writingResult" aria-live="polite"></div>
   </article>
  </div>
+</section>
+
+
+<section id="interview" class="tab hidden">
+ <article class="card">
+  <img class="topic-photo" src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=80" alt="Professional interview and communication practice" loading="lazy">
+  <div class="eyebrow">SkyGrow career preparation</div><h2>AI Airline Interview Academy</h2>
+  <p class="muted">Practise interviews for airline roles. Choose a department, listen to a question, then type or speak your answer.</p>
+  <div class="notice"><strong>Training preview:</strong> Voice input and spoken questions work in supported browsers. Secure AI-powered follow-up questions and personalised feedback will be connected in the next setup step.</div>
+  <div class="field"><label for="interviewRole">Choose your interview</label><select id="interviewRole"><option value="all">All airline positions – General HR</option><option value="ground">Airport Ground Staff</option><option value="cabin">Cabin Crew</option><option value="ticketing">Ticketing & Reservation</option><option value="operations">Airport Operations</option></select></div>
+  <div class="row"><span class="tag" id="interviewProgress">Ready to begin</span><button class="btn primary" id="startInterview" type="button">Start interview</button></div>
+  <div class="lesson" style="margin-top:16px">
+   <div class="eyebrow">Recruiter's question</div>
+   <h3 id="interviewQuestion">Welcome! Select a role and press Start interview.</h3>
+   <div class="row"><button class="btn" id="readQuestion" type="button">🔊 Read question aloud</button><button class="btn" id="voiceAnswer" type="button">🎙 Answer by voice</button></div>
+   <p class="muted" id="voiceStatus" aria-live="polite">Voice input availability depends on your browser. Chrome usually supports speech recognition.</p>
+   <div class="field"><label for="interviewAnswer">Your answer</label><textarea id="interviewAnswer" placeholder="Type your answer here, or use Answer by voice..."></textarea></div>
+   <div class="row"><button class="btn primary" id="submitInterviewAnswer" type="button">Review my answer</button><button class="btn" id="nextInterviewQuestion" type="button">Next question</button></div>
+   <div id="interviewFeedback" aria-live="polite"></div>
+  </div>
+  <p class="muted" style="font-size:.85rem">Practice tip: Answer in 30–90 seconds. Use a clear structure: situation, action and result when describing an example. Do not include passport numbers, passwords or other sensitive personal information.</p>
+ </article>
 </section>
 
 <section id="focus" class="tab hidden">
@@ -269,6 +291,55 @@ let focusInterval=null,focusLeft=300;
 function showFocusTimer(){$('focusDisplay').textContent=String(Math.floor(focusLeft/60)).padStart(2,'0')+':'+String(focusLeft%60).padStart(2,'0');$('focusProgress').style.width=((300-focusLeft)/300*100)+'%'}
 function startFocus(){if(focusInterval)return;focusInterval=setInterval(()=>{focusLeft--;showFocusTimer();if(focusLeft<=0){clearInterval(focusInterval);focusInterval=null;data.minutes+=5;data.activities++;saveData();$('focusResult').innerHTML='<div class="result">Focus session complete! You logged 5 minutes. Take a short break.</div>'}},1000)}
 function resetFocus(){clearInterval(focusInterval);focusInterval=null;focusLeft=300;showFocusTimer();$('focusResult').innerHTML=''}
+
+const interviewQuestions={
+ all:["Tell me about yourself and why you want to build a career in the airline industry.","What does excellent customer service mean to you?","How would you handle an upset passenger?","What are your strengths, and how would they help you in an airline role?"],
+ ground:["Why do you want to work as airport ground staff?","How would you assist a passenger who has missed the check-in deadline?","What steps would you take if a passenger's baggage was delayed?","How would you manage a long queue while remaining polite and accurate?"],
+ cabin:["Why do you want to become a cabin crew member?","What does passenger safety mean to you?","How would you respond to a nervous passenger during turbulence?","Describe a time you worked effectively as part of a team."],
+ ticketing:["Why are accuracy and attention to detail important in ticketing?","How would you explain a fare rule to a confused passenger?","What would you do if a passenger's name was entered incorrectly on a booking?","How would you handle a customer requesting a refund outside the ticket rules?"],
+ operations:["Why are safety procedures important in airport operations?","What would you do if you noticed an unsafe condition near an aircraft?","How would you communicate an operational delay to affected teams?","Why is teamwork important in airport operations?"]
+};
+let interviewList=[],interviewIndex=0,recognition=null;
+function loadInterviewQuestion(){
+ const q=$('interviewQuestion');
+ q.textContent=interviewList[interviewIndex]||'Choose a role and start your interview.';
+ $('interviewProgress').textContent=interviewList.length?'Question '+(interviewIndex+1)+' of '+interviewList.length:'Ready to begin';
+ $('interviewAnswer').value='';$('interviewFeedback').innerHTML='';
+}
+$('startInterview').addEventListener('click',()=>{
+ interviewList=interviewQuestions[$('interviewRole').value]||interviewQuestions.all;
+ interviewIndex=0;loadInterviewQuestion();
+});
+$('nextInterviewQuestion').addEventListener('click',()=>{
+ if(!interviewList.length){$('interviewFeedback').innerHTML='<div class="notice">Press Start interview first.</div>';return;}
+ if(interviewIndex<interviewList.length-1){interviewIndex++;loadInterviewQuestion();}
+ else{$('interviewFeedback').innerHTML='<div class="result">You have reached the end of this practice set. Restart the interview to practise again. AI-powered interview scoring will be added after the secure connection step.</div>';}
+});
+$('readQuestion').addEventListener('click',()=>{
+ if(!('speechSynthesis' in window)){$('voiceStatus').textContent='Speech playback is not supported in this browser.';return;}
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance($('interviewQuestion').textContent);
+ utterance.lang='en-IN';utterance.rate=0.92;window.speechSynthesis.speak(utterance);
+});
+$('voiceAnswer').addEventListener('click',()=>{
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){$('voiceStatus').textContent='Voice typing is not available in this browser. Please use Chrome or type your answer.';return;}
+ if(recognition){recognition.stop();recognition=null;}
+ recognition=new SpeechRecognition();recognition.lang='en-IN';recognition.interimResults=false;recognition.maxAlternatives=1;
+ $('voiceStatus').textContent='Listening… Please speak clearly.';
+ recognition.onresult=(event)=>{const spoken=event.results[0][0].transcript;$('interviewAnswer').value=($('interviewAnswer').value+' '+spoken).trim();$('voiceStatus').textContent='Your spoken answer has been added. You can edit it before reviewing.';};
+ recognition.onerror=(event)=>{$('voiceStatus').textContent='Voice input error: '+event.error+'. You can type your answer instead.';};
+ recognition.onend=()=>{recognition=null;};
+ recognition.start();
+});
+$('submitInterviewAnswer').addEventListener('click',()=>{
+ const answer=$('interviewAnswer').value.trim();
+ if(!answer){$('interviewFeedback').innerHTML='<div class="notice">Please type or speak an answer first.</div>';return;}
+ const words=answer.split(/\s+/).filter(Boolean).length;
+ let note=words<20?'Try adding more detail. Explain your reason and give a short example.':words<45?'Good start. Make your answer stronger with a specific example and a clear closing sentence.':'You have provided a detailed answer. Check that it directly answers the question and stays relevant.';
+ $('interviewFeedback').innerHTML='<div class="result"><strong>Practice review</strong><p>'+note+'</p><p>Answer length: '+words+' words.</p><small>This is a basic on-page practice check, not an AI assessment. Personalised AI feedback will be enabled after we connect a secure AI service.</small></div>';
+});
+
 updateHome();showSpeakTimer();showFocusTimer();
 </script>
 </body>
