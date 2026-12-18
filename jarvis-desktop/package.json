@@ -16,14 +16,27 @@
   "build": {
     "appId": "com.skygrow.jarvis",
     "productName": "SkyGrow JARVIS",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "preload.js", "index.html"],
-    "win": { "target": ["nsis"] },
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     }
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.0"
   }
 }
