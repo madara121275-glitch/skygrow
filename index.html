@@ -179,6 +179,7 @@ body.dark-mode nav#mainMenu{background:#1e293b}
 <div class="side-label">WORKSPACE</div>
 <button class="active" data-tab="home"><span class="nav-ico">⌂</span> Overview</button>
 <div class="side-label">MY LEARNING</div>
+<button data-tab="news"><span class="nav-ico">📰</span> Daily aviation news</button>
 <button data-tab="aviation"><span class="nav-ico">✈</span> Aviation lessons</button>
 <button data-tab="interview"><span class="nav-ico">▣</span> Daily airline knowledge</button>
 <button data-tab="speak"><span class="nav-ico">◉</span> Speaking practice</button>
@@ -225,6 +226,24 @@ body.dark-mode nav#mainMenu{background:#1e293b}
       <button class="btn primary" type="button" onclick="showTab('speak')">Start speaking practice</button>
     </article>
   </div>
+</section>
+
+<section id="news" class="tab hidden">
+ <div class="page-heading"><div><div class="eyebrow">ONE IMPORTANT STORY A DAY</div><h2>Daily Aviation News</h2><p class="muted">Stay informed about important airline, airport and aviation developments.</p></div></div>
+ <article class="card">
+  <div class="eyebrow">LATEST AVIATION HEADLINES · INDIA & WORLD</div>
+  <h3>Today's aviation news</h3>
+  <p>Open the latest aviation headlines and choose the most important story of the day. Focus on one story, not every headline.</p>
+  <a class="btn primary" href="https://news.google.com/search?q=aviation%20airline%20airport&hl=en-IN&gl=IN&ceid=IN%3Aen" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none">Read latest aviation news ↗</a>
+  <p class="muted" style="font-size:.84rem;margin-top:14px">News opens from Google News. SkyGrow does not yet automatically select or publish one verified headline each day.</p>
+ </article>
+ <article class="card" style="margin-top:16px">
+  <h3>Learn from the story</h3>
+  <p>After reading your one main story, answer these questions in your own words:</p>
+  <ol><li>What happened?</li><li>Which airline, airport or aviation organisation is involved?</li><li>Why is this news important to aviation?</li></ol>
+  <div class="field"><label for="newsReflection">Write a short summary</label><textarea id="newsReflection" placeholder="Today I learned that..."></textarea></div>
+  <p class="muted">Tip: Learn three new aviation words from the article.</p>
+ </article>
 </section>
 
 <section id="progress" class="tab hidden">
