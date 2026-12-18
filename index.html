@@ -42,6 +42,23 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
   <p>Spend less time scrolling and more time growing. Practise aviation knowledge, speaking, reading and writing in short daily sessions.</p>
 </header>
 <main>
+
+<section class="card" id="accountCard" style="margin:18px 0">
+  <div class="eyebrow">SkyGrow account</div>
+  <h2>Student login / registration</h2>
+  <p class="muted" id="authMessage">Create an account or log in to SkyGrow.</p>
+  <div id="authForm">
+    <div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="Enter your email"></div>
+    <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
+    <button class="btn primary" id="signUpButton" type="button">Create account</button>
+    <button class="btn" id="signInButton" type="button">Log in</button>
+  </div>
+  <div id="signedInPanel" class="hidden">
+    <p>Signed in as <strong id="signedInEmail"></strong></p>
+    <button class="btn" id="signOutButton" type="button">Log out</button>
+  </div>
+</section>
+
 <nav aria-label="Main sections">
 <button class="active" data-tab="home">Home</button><button data-tab="aviation">Aviation</button><button data-tab="speak">Speaking</button><button data-tab="readwrite">Reading & Writing</button><button data-tab="focus">Focus time</button>
 </nav>
@@ -117,6 +134,69 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
 </section>
 <footer>SkyGrow • Learn a little every day. Your progress is saved on this device in this browser.</footer>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const SUPABASE_URL = "https://xghlwfdbsopzxzjiququ.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nhq7GyOIdhTLt178JFWXGA_gjUDMOSj";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const message = document.getElementById("authMessage");
+  const form = document.getElementById("authForm");
+  const signedIn = document.getElementById("signedInPanel");
+  const emailInput = document.getElementById("authEmail");
+  const passwordInput = document.getElementById("authPassword");
+
+  function showUser(user) {
+    if (user) {
+      form.classList.add("hidden");
+      signedIn.classList.remove("hidden");
+      document.getElementById("signedInEmail").textContent = user.email || "Signed-in student";
+      message.textContent = "You are signed in to SkyGrow.";
+    } else {
+      form.classList.remove("hidden");
+      signedIn.classList.add("hidden");
+      message.textContent = "Create an account or log in to SkyGrow.";
+    }
+  }
+
+  document.getElementById("signUpButton").addEventListener("click", async () => {
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    if (!email || password.length < 6) {
+      message.textContent = "Enter a valid email and a password with at least 6 characters.";
+      return;
+    }
+    message.textContent = "Creating your account…";
+    const { data, error } = await client.auth.signUp({ email, password });
+    if (error) message.textContent = error.message;
+    else if (data.session) message.textContent = "Account created and you are signed in.";
+    else message.textContent = "Account created. Check your email for a confirmation link, then log in.";
+  });
+
+  document.getElementById("signInButton").addEventListener("click", async () => {
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    if (!email || !password) {
+      message.textContent = "Enter your email and password.";
+      return;
+    }
+    message.textContent = "Logging in…";
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    if (error) message.textContent = error.message;
+  });
+
+  document.getElementById("signOutButton").addEventListener("click", async () => {
+    message.textContent = "Logging out…";
+    const { error } = await client.auth.signOut();
+    if (error) message.textContent = error.message;
+  });
+
+  client.auth.onAuthStateChange((_event, session) => showUser(session?.user ?? null));
+  client.auth.getSession().then(({ data }) => showUser(data.session?.user ?? null));
+})();
+</script>
+
 <script>
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
