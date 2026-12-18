@@ -40,7 +40,7 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
 .entry-hero>*{position:relative;z-index:1}.entry-kicker{display:inline-flex;gap:8px;align-items:center;border:1px solid #ffffff55;border-radius:30px;padding:7px 13px;color:#d9edf8;font-size:.78rem;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
 .entry-hero h1{max-width:650px;margin:20px 0 12px;font-size:clamp(2.1rem,6vw,4rem);line-height:1.06;letter-spacing:-1.5px}.entry-hero h1 span{color:#ffd071}.entry-hero p{max-width:570px;color:#e0edf5;font-size:1.05rem}
 .entry-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.entry-actions .btn{padding:13px 19px}.entry-actions .btn.light{background:#fff;color:#10243a}
-.entry-benefits{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.entry-benefits{display:none}
 .entry-benefits .quick-link{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font:inherit;font-size:.88rem;font-weight:700;color:#fff;background:#ffffff18;border:1px solid #ffffff55;border-radius:12px;padding:10px 13px;cursor:pointer;transition:background .2s,transform .2s}
 .entry-benefits .quick-link span{font-size:.72rem;font-weight:500;color:#dcecf5}
 .entry-benefits .quick-link:hover,.entry-benefits .quick-link:focus-visible{background:#ffffff30;transform:translateY(-2px);outline:2px solid #ffd071;outline-offset:2px}
@@ -59,7 +59,7 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
   background-image:linear-gradient(90deg,rgba(5,22,38,.94) 0%,rgba(8,37,58,.78) 48%,rgba(8,37,58,.22) 100%),url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1800&q=85');
   background-size:cover;
   background-position:center 48%;
-  min-height:390px;
+  min-height:310px;
   display:flex;
   flex-direction:column;
   justify-content:center;
@@ -159,7 +159,6 @@ body.dark-mode nav#mainMenu{background:#1e293b}
 <body>
 <header>
   <div class="top"><div class="brand">✈ Sky<span>Grow</span></div><div class="tag">Small steps. Big progress.</div><div class="menu-tools"><button type="button" id="menuToggle" aria-expanded="true">☰ Menu</button><button type="button" id="darkModeToggle" aria-pressed="false">🌙 Dark mode</button></div></div>
-  <p>Spend less time scrolling and more time growing. Practise aviation knowledge, speaking, reading and writing in short daily sessions.</p>
 </header>
 <main>
 
@@ -170,13 +169,6 @@ body.dark-mode nav#mainMenu{background:#1e293b}
   <div class="entry-actions">
     <button class="btn light" type="button" onclick="document.getElementById('accountCard').scrollIntoView({behavior:'smooth'})">Get started / Log in</button>
     <button class="btn" type="button" onclick="document.getElementById('aviation').scrollIntoView({behavior:'smooth'});showTab('aviation')">Explore aviation lessons</button>
-  </div>
-  <div class="entry-benefits" aria-label="Quick links">
-    <button class="quick-link" type="button" onclick="showTab('aviation')">✈ Aviation basics <span>Open lesson →</span></button>
-    <button class="quick-link" type="button" onclick="showTab('speak')">🎙 Speaking practice <span>Start practice →</span></button>
-    <button class="quick-link" type="button" onclick="showTab('readwrite')">📖 Reading & writing <span>Open practice →</span></button>
-    <button class="quick-link" type="button" onclick="showTab('focus')">⏱ Focus habits <span>Start timer →</span></button>
-    <button class="quick-link interview-shortcut" type="button" onclick="showTab('interview')">✈ AI interview practice <span>Practise interview →</span></button>
   </div>
 </section>
 
@@ -220,20 +212,19 @@ body.dark-mode nav#mainMenu{background:#1e293b}
 </section>
 
 <section id="home" class="tab">
+  <div class="page-heading"><div><div class="eyebrow">STUDENT DASHBOARD</div><h2>Welcome to SkyGrow</h2><p class="muted">Your aviation learning space. Choose one activity and make progress today.</p></div></div>
   <div class="grid">
     <article class="card hero">
-      <div class="eyebrow">Your daily growth</div><h2>Welcome to SkyGrow</h2>
-      <p>Choose one small activity. You do not need to finish everything today.</p>
-      <div class="row"><div><div class="big" id="streakPoints">0</div><div class="muted">Activities completed</div></div><div><div class="big" id="minutesToday">0</div><div class="muted">Focus minutes logged</div></div></div>
-      <div class="progress"><span id="dailyProgress"></span></div><small class="muted">Daily goal: 20 focused minutes</small>
+      <div class="eyebrow">Today's progress</div>
+      <div class="row"><div><div class="big" id="streakPoints">0</div><div class="muted">Activities completed</div></div><div><div class="big" id="minutesToday">0</div><div class="muted">Focus minutes</div></div></div>
+      <div class="progress"><span id="dailyProgress"></span></div><small class="muted">Daily focus goal: 20 minutes</small>
     </article>
     <article class="card">
-      <div class="eyebrow">A simple plan</div><h3>Try this 20-minute routine</h3>
-      <p>✈ 5 min — Learn one aviation concept</p><p>🎙 5 min — Speak about a prompt</p><p>📖 5 min — Read a short passage</p><p>✍ 5 min — Write a few sentences</p>
-      <p class="notice">Tip: Set a phone timer, complete one activity, then put your phone away.</p>
+      <div class="eyebrow">Your next activity</div><h3>Today's small challenge</h3>
+      <p id="dailyChallenge">Explain what an airport ramp is in your own words.</p>
+      <button class="btn primary" type="button" onclick="showTab('speak')">Start speaking practice</button>
     </article>
   </div>
-  <article class="card" style="margin-top:16px"><h3>Today's small challenge</h3><p id="dailyChallenge">Explain what an airport ramp is in your own words.</p><button class="btn primary" onclick="showTab('speak')">Practise speaking</button></article>
 </section>
 
 <section id="progress" class="tab hidden">
