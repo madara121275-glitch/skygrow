@@ -33,6 +33,65 @@ Deno.serve(async (req: Request) => {
     const answer = cleanText(body.answer, 5000);
     const topic = cleanText(body.topic || "general aviation", 120);
 
+    // Turn-by-turn voice/text tutor mode. The browser handles microphone input
+    // and speech playback; Gemini generates the next conversational tutor turn.
+    if (body.mode === "conversation") {
+      const message = cleanText(body.message, 1800);
+      const history = Array.isArray(body.history)
+        ? body.history.slice(-8).map((item: { role?: unknown; text?: unknown }) => ({
+            role: item?.role === "assistant" ? "assistant" : "user",
+            text: cleanText(item?.text, 1200),
+          })).filter((item: { text: string }) => item.text.length > 0)
+        : [];
+      if (message.length < 2) {
+        return reply({ error: "Please say or type a little more before sending." }, 400);
+      }
+      const conversationPrompt = `You are SkyGrow, a friendly aviation English tutor for beginner students preparing for airline and airport careers, especially in India.
+Practice topic: ${topic}
+Conversation so far (oldest first):
+${history.map((item: { role: string; text: string }) => (item.role === "assistant" ? "Tutor" : "Student") + ": " + item.text).join("\\n")}
+Student's latest message: ${message}
+
+Reply naturally as a supportive teacher in simple spoken English. Answer the student's question or respond to their statement, correct at most one important English mistake gently when useful, and teach one accurate aviation point when relevant. Then ask exactly one short follow-up question to keep the conversation going. Keep the reply concise (2-5 sentences). Do not claim to hear pronunciation or emotion from a text transcript. Never invent aviation regulations, airline policies, emergency procedures or operational instructions; direct safety questions to approved training, airline SOPs and official guidance. Return JSON only with assistant_reply and follow_up_question.`;
+      const conversationResponse = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: conversationPrompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "OBJECT",
+                properties: {
+                  assistant_reply: { type: "STRING" },
+                  follow_up_question: { type: "STRING" },
+                },
+                required: ["assistant_reply", "follow_up_question"],
+              },
+              temperature: 0.45,
+              maxOutputTokens: 500,
+            },
+          }),
+        },
+      );
+      if (!conversationResponse.ok) {
+        const detail = await conversationResponse.text();
+        console.error("Gemini speaking conversation error:", conversationResponse.status, detail.slice(0, 1000));
+        return reply({ error: "The AI tutor could not respond just now. Please try again." }, 502);
+      }
+      const conversationResult = await conversationResponse.json();
+      const conversationRaw = conversationResult.candidates?.[0]?.content?.parts
+        ?.map((part: { text?: string }) => part.text ?? "").join("");
+      if (!conversationRaw) return reply({ error: "The AI tutor returned an empty response." }, 502);
+      const conversationParsed = JSON.parse(conversationRaw);
+      return reply({
+        assistant_reply: cleanText(conversationParsed.assistant_reply, 1600),
+        follow_up_question: cleanText(conversationParsed.follow_up_question, 400),
+      });
+    }
+
     if (!question || answer.length < 5) {
       return reply({ error: "Please provide a question and an answer of at least 5 characters." }, 400);
     }
