@@ -309,7 +309,7 @@ body.dark-mode nav#mainMenu{background:#1e293b}
   <img class="topic-photo" src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=80" alt="Professional interview and communication practice" loading="lazy">
   <div class="eyebrow">SkyGrow career preparation</div><h2>AI Airline Interview Academy</h2>
   <p class="muted">Practise interviews for airline roles. Choose a department, listen to a question, then type or speak your answer.</p>
-  <div class="notice"><strong>Free training mode:</strong> This academy uses a prepared airline question bank and daily lessons. No OpenAI API payment is needed. Feedback is a guided checklist, not a live ChatGPT assessment.</div>
+  <div class="notice"><strong>SkyGrow AI Interview Coach:</strong> Practise with airline questions and receive personalised AI feedback after the secure AI service is activated. Your answers are sent securely for review; never enter passwords or sensitive identity details.</div>
   <div class="lesson" id="dailyAirlineLesson" style="margin:16px 0">
    <div class="eyebrow">Today's airline knowledge • Daily challenge</div>
    <h3 id="dailyTopicTitle">Loading today's topic…</h3>
@@ -328,8 +328,8 @@ body.dark-mode nav#mainMenu{background:#1e293b}
    <div class="row"><button class="btn" id="readQuestion" type="button">🔊 Read question aloud</button><button class="btn" id="voiceAnswer" type="button">🎙 Answer by voice</button></div>
    <p class="muted" id="voiceStatus" aria-live="polite">Voice input availability depends on your browser. Chrome usually supports speech recognition.</p>
    <div class="field"><label for="interviewAnswer">Your answer</label><textarea id="interviewAnswer" placeholder="Type your answer here, or use Answer by voice..."></textarea></div>
-   <div class="row"><button class="btn primary" id="submitInterviewAnswer" type="button">Review my answer</button><button class="btn" id="nextInterviewQuestion" type="button">Next question</button></div>
-   <div id="interviewFeedback" aria-live="polite"></div>
+   <div class="row"><button class="btn primary" id="submitInterviewAnswer" type="button">Ask AI to review my answer</button><button class="btn" id="nextInterviewQuestion" type="button">Next question</button></div>
+   <div id="interviewFeedback" aria-live="polite"></div><p class="muted" id="aiCoachStatus" aria-live="polite">AI Coach setup is being prepared. Prepared interview practice is available now.</p>
   </div>
   <p class="muted" style="font-size:.85rem">Practice tip: Answer in 30–90 seconds. Use a clear structure: situation, action and result when describing an example. Do not include passport numbers, passwords or other sensitive personal information.</p>
  </article>
@@ -362,6 +362,7 @@ body.dark-mode nav#mainMenu{background:#1e293b}
   const SUPABASE_URL = "https://xghlwfdbsopzxzjiququ.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nhq7GyOIdhTLt178JFWXGA_gjUDMOSj";
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  window.skyGrowSupabase = client;
   const message = document.getElementById("authMessage");
   const form = document.getElementById("authForm");
   const signedIn = document.getElementById("signedInPanel");
@@ -565,12 +566,33 @@ $('voiceAnswer').addEventListener('click',()=>{
  recognition.onend=()=>{recognition=null;};
  recognition.start();
 });
-$('submitInterviewAnswer').addEventListener('click',()=>{
+$('submitInterviewAnswer').addEventListener('click',async()=>{
  const answer=$('interviewAnswer').value.trim();
+ const question=$('interviewQuestion').textContent.trim();
+ const status=$('aiCoachStatus');
  if(!answer){$('interviewFeedback').innerHTML='<div class="notice">Please type or speak an answer first.</div>';return;}
- const words=answer.split(/\s+/).filter(Boolean).length;
- let note=words<20?'Try adding more detail. Explain your reason and give a short example.':words<45?'Good start. Make your answer stronger with a specific example and a clear closing sentence.':'You have provided a detailed answer. Check that it directly answers the question and stays relevant.';
- $('interviewFeedback').innerHTML='<div class="result"><strong>Practice review</strong><p>'+note+'</p><p>Answer length: '+words+' words.</p><small>This is a basic on-page practice check, not an AI assessment. Personalised AI feedback will be enabled after we connect a secure AI service.</small></div>';
+ if(!interviewList.length||!question||question.startsWith('Welcome!')){$('interviewFeedback').innerHTML='<div class="notice">Please start an interview and select a question first.</div>';return;}
+ const client=window.skyGrowSupabase;
+ if(!client){status.textContent='Secure connection is not ready. Please refresh and try again.';return;}
+ const button=$('submitInterviewAnswer');button.disabled=true;button.textContent='AI Coach is reviewing…';
+ status.textContent='Checking your secure login and sending your answer for AI review…';
+ try{
+  const {data:{session},error:sessionError}=await client.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session){status.textContent='Please sign in to SkyGrow before using personalised AI feedback.';return;}
+  const {data,error}=await client.functions.invoke('skygrow-interview-coach',{body:{question,answer,role:$('interviewRole').selectedOptions[0].text}});
+  if(error)throw error;
+  if(!data||typeof data.score!=='number')throw new Error('The AI service returned an incomplete review.');
+  const safe=(value)=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const list=(items)=>Array.isArray(items)?items.map(item=>'<li>'+safe(item)+'</li>').join(''):'';
+  $('interviewFeedback').innerHTML='<div class="result"><h3>AI Interview Coach review</h3><p><strong>Score: '+safe(data.score)+'/10</strong></p><h4>What you did well</h4><ul>'+list(data.strengths)+'</ul><h4>How to improve</h4><ul>'+list(data.improvements)+'</ul><h4>Sample stronger answer</h4><p>'+safe(data.corrected_answer).replace(/\n/g,'<br>')+'</p><p><strong>Coach tip:</strong> '+safe(data.tip)+'</p></div>';
+  status.textContent='Your AI review is ready. Read the feedback and try the answer again.';
+  try{const history=JSON.parse(localStorage.getItem('skygrowInterviewReviews')||'[]');history.push({date:new Date().toISOString(),role:$('interviewRole').value,score:data.score});localStorage.setItem('skygrowInterviewReviews',JSON.stringify(history.slice(-30)));}catch(_){}
+ }catch(error){
+  console.error('SkyGrow AI Coach:',error);
+  status.textContent='AI feedback is not connected yet. The secure service must be deployed and its API secret configured. Your practice question is still available.';
+  $('interviewFeedback').innerHTML='<div class="notice">The AI Coach could not complete this review. Please try again later or continue practising with the question bank.</div>';
+ }finally{button.disabled=false;button.textContent='Ask AI to review my answer';}
 });
 
 loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
