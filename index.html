@@ -34,6 +34,15 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
 .result{background:#eaf6ef;border:1px solid #cce8d7;padding:12px;border-radius:12px;margin-top:12px}
 .hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}header{padding-top:20px}}
+
+.entry-hero{position:relative;overflow:hidden;margin:22px 0 18px;padding:clamp(26px,5vw,54px);border-radius:24px;color:#fff;background:radial-gradient(circle at 85% 15%,#397da0 0,transparent 34%),linear-gradient(125deg,#081b2d 0%,#123e5b 58%,#1e6683 100%);box-shadow:0 18px 45px #10243a24}
+.entry-hero:after{content:"✈";position:absolute;right:5%;top:12%;font-size:clamp(5rem,17vw,11rem);color:#ffffff17;transform:rotate(-12deg);pointer-events:none}
+.entry-hero>*{position:relative;z-index:1}.entry-kicker{display:inline-flex;gap:8px;align-items:center;border:1px solid #ffffff55;border-radius:30px;padding:7px 13px;color:#d9edf8;font-size:.78rem;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.entry-hero h1{max-width:650px;margin:20px 0 12px;font-size:clamp(2.1rem,6vw,4rem);line-height:1.06;letter-spacing:-1.5px}.entry-hero h1 span{color:#ffd071}.entry-hero p{max-width:570px;color:#e0edf5;font-size:1.05rem}
+.entry-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.entry-actions .btn{padding:13px 19px}.entry-actions .btn.light{background:#fff;color:#10243a}
+.entry-benefits{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.entry-benefits span{font-size:.82rem;color:#e5f2f8;background:#ffffff15;border:1px solid #ffffff25;border-radius:10px;padding:8px 11px}
+@media(max-width:600px){.entry-hero{border-radius:18px}.entry-hero:after{right:-2%;top:8%;opacity:.7}}
+
 </style>
 </head>
 <body>
@@ -42,6 +51,17 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
   <p>Spend less time scrolling and more time growing. Practise aviation knowledge, speaking, reading and writing in short daily sessions.</p>
 </header>
 <main>
+
+<section class="entry-hero" aria-label="Welcome to SkyGrow">
+  <div class="entry-kicker">✦ Your next chapter starts here</div>
+  <h1>Make every day a <span>take-off.</span></h1>
+  <p>Build your aviation knowledge, speak with confidence and sharpen your skills — one focused step at a time.</p>
+  <div class="entry-actions">
+    <button class="btn light" type="button" onclick="document.getElementById('accountCard').scrollIntoView({behavior:'smooth'})">Get started / Log in</button>
+    <button class="btn" type="button" onclick="document.getElementById('aviation').scrollIntoView({behavior:'smooth'});showTab('aviation')">Explore aviation lessons</button>
+  </div>
+  <div class="entry-benefits"><span>✈ Aviation basics</span><span>🎙 Speaking confidence</span><span>📖 Reading & writing</span><span>⏱ Focus habits</span></div>
+</section>
 
 <section class="card" id="accountCard" style="margin:18px 0">
   <div class="eyebrow">SkyGrow account</div>
