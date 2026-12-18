@@ -1,2 +1,8 @@
 [functions.skygrow-interview-coach]
 verify_jwt = true
+
+[functions.skygrow-news-simplifier]
+verify_jwt = true
+
+[functions.skygrow-speaking-coach]
+verify_jwt = true
