@@ -66,11 +66,29 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
 }
 
 
+
+/* SkyGrow menu bar and dark theme */
+.menu-tools{display:flex;align-items:center;gap:8px}
+.menu-tools button{border:1px solid #ffffff55;border-radius:10px;padding:9px 13px;background:#ffffff18;color:#fff;font-weight:700;cursor:pointer}
+nav{position:sticky;top:0;z-index:20;background:var(--page-bg,#f4f7fa);padding:10px 0 12px}
+nav.menu-collapsed{display:none}
+body.dark-mode{--navy:#e7f1fa;--blue:#75b9e8;--sky:#20384b;--ink:#e6edf3;--muted:#a9bac8;--white:#1d2b38;--green:#64c99a;--line:#34495a;--page-bg:#111c26;background:#111c26;color:var(--ink)}
+body.dark-mode .card,body.dark-mode .lesson{background:#1b2a37;border-color:#34495a;color:var(--ink)}
+body.dark-mode input,body.dark-mode textarea,body.dark-mode select{background:#14222e;color:#edf4f9;border-color:#43596b}
+body.dark-mode nav button{background:#263949;color:#e7f1fa}
+body.dark-mode nav button.active,body.dark-mode .btn.primary{background:#27658d;color:#fff}
+body.dark-mode .btn{background:#2a4052;color:#edf4f9}
+body.dark-mode .notice{background:#42371f;border-color:#786333;color:#f5dda1}
+body.dark-mode .result{background:#193a30;border-color:#326b56;color:#e4fff2}
+body.dark-mode .entry-hero{border:1px solid #34495a}
+body.dark-mode footer{color:#a9bac8}
+@media(max-width:700px){.menu-tools{width:100%;justify-content:flex-start}.top{flex-wrap:wrap}.menu-tools button{flex:1}nav{flex-wrap:wrap}nav button{flex:1 1 auto}}
+
 </style>
 </head>
 <body>
 <header>
-  <div class="top"><div class="brand">✈ Sky<span>Grow</span></div><div class="tag">Small steps. Big progress.</div></div>
+  <div class="top"><div class="brand">✈ Sky<span>Grow</span></div><div class="tag">Small steps. Big progress.</div><div class="menu-tools"><button type="button" id="menuToggle" aria-expanded="true">☰ Menu</button><button type="button" id="darkModeToggle" aria-pressed="false">🌙 Dark mode</button></div></div>
   <p>Spend less time scrolling and more time growing. Practise aviation knowledge, speaking, reading and writing in short daily sessions.</p>
 </header>
 <main>
@@ -108,7 +126,7 @@ textarea{min-height:110px;resize:vertical}.field{margin:12px 0}.field label{disp
   </div>
 </section>
 
-<nav aria-label="Main sections">
+<nav id="mainMenu" aria-label="Main sections">
 <button class="active" data-tab="home">Home</button><button data-tab="aviation">Aviation</button><button data-tab="speak">Speaking</button><button data-tab="readwrite">Reading & Writing</button><button data-tab="interview">AI Interview Academy</button><button data-tab="focus">Focus time</button>
 </nav>
 
@@ -301,6 +319,15 @@ function saveData(){localStorage.setItem('skygrowData',JSON.stringify(data));upd
 function updateHome(){$('streakPoints').textContent=data.activities;$('minutesToday').textContent=data.minutes;$('dailyProgress').style.width=Math.min(100,data.minutes/20*100)+'%'}
 function showTab(tab){const mainEl=document.querySelector('main');const keepY=window.scrollY;mainEl.style.minHeight=Math.max(mainEl.offsetHeight,keepY+window.innerHeight-mainEl.offsetTop)+'px';document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+const mainMenu=document.getElementById('mainMenu');
+const menuToggle=document.getElementById('menuToggle');
+menuToggle.addEventListener('click',()=>{const collapsed=mainMenu.classList.toggle('menu-collapsed');menuToggle.setAttribute('aria-expanded',String(!collapsed));menuToggle.textContent=collapsed?'☰ Menu':'✕ Close menu';});
+const darkModeToggle=document.getElementById('darkModeToggle');
+function setDarkMode(enabled){document.body.classList.toggle('dark-mode',enabled);darkModeToggle.setAttribute('aria-pressed',String(enabled));darkModeToggle.textContent=enabled?'☀ Light mode':'🌙 Dark mode';}
+setDarkMode(localStorage.getItem('skygrowDarkMode')==='true');
+darkModeToggle.addEventListener('click',()=>{const enabled=!document.body.classList.contains('dark-mode');localStorage.setItem('skygrowDarkMode',String(enabled));setDarkMode(enabled);});
+
 function checkPPE(){const a=$('aviationAnswer').value.toLowerCase();$('aviationResult').innerHTML=/personal\s+protective\s+equipment/.test(a)?'<div class="result">Correct! Well done. You completed a quick knowledge check.</div>':'<div class="notice">Try again: Personal Protective Equipment.</div>';if(/personal\s+protective\s+equipment/.test(a)){data.activities++;saveData()}}
 function checkReading(){const a=$('readingAnswer').value.toLowerCase();const ok=['patience','communication','helpful','accurate'].filter(w=>a.includes(w));$('readingResult').innerHTML=ok.length>=2?'<div class="result">Good work! You identified '+ok.join(' and ')+'.</div>':'<div class="notice">Look back at the passage. Possible answers include clear communication, patience, a helpful attitude and accuracy.</div>';if(ok.length>=2){data.activities++;saveData()}}
 function checkWriting(){const t=$('writingText').value.trim();let checks=['I wrote at least 4 sentences: '+(t.split(/[.!?]+/).filter(x=>x.trim()).length>=4?'Yes':'Not yet'),'I used capital letters and full stops: Review your sentences.','I gave at least one reason and one example: Check your paragraph.'];$('writingResult').innerHTML='<div class="result"><strong>Review your writing</strong><br>'+checks.join('<br>')+'<br><br>Read it aloud and correct spelling before finishing.</div>';if(t.length>30){data.activities++;saveData()}}
