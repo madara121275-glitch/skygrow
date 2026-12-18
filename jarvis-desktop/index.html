@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.jsdelivr.net https://xghlwfdbsopzxzjiququ.supabase.co https://generativelanguage.googleapis.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://xghlwfdbsopzxzjiququ.supabase.co https://generativelanguage.googleapis.com; img-src 'self' data:;">
+<title>SkyGrow JARVIS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#070a0d;--panel:#0b1118;--line:#26323a;--amber:#c98535;--gold:#e4a64b;--cyan:#54b9d1;--text:#e7e9e8;--muted:#87939b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 42%,#18202a 0,#080c11 45%,#050709 100%);color:var(--text);font:14px/1.5 Segoe UI,Arial,sans-serif;min-height:100vh}
+.app{min-height:100vh;display:grid;grid-template-rows:66px 1fr 72px}.top{display:flex;align-items:center;justify-content:space-between;padding:0 26px;border-bottom:1px solid #25313a;background:#080d12cc}
+.brand{font-size:19px;font-weight:700;letter-spacing:2px}.brand span{color:var(--cyan)}.status{color:#a7b6bb;font-size:12px;letter-spacing:1.4px}.led{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c18b3e;box-shadow:0 0 10px #c18b3e;margin-right:8px}
+.main{display:grid;grid-template-columns:260px minmax(380px,1fr) 260px;gap:18px;padding:20px 24px;min-height:0}
+.panel{border:1px solid var(--line);background:linear-gradient(155deg,#0d151dE8,#080d12E8);border-radius:12px;padding:17px;box-shadow:0 14px 45px #0005}
+.panel h3{margin:0 0 14px;font-size:12px;color:#d9a45c;letter-spacing:1.8px;text-transform:uppercase}
+.small{color:var(--muted);font-size:12px}.metric{padding:12px 0;border-bottom:1px solid #202b33}.metric strong{display:block;color:#d8e0df;font-size:14px;font-weight:500}.metric span{font-size:11px;color:#84939a}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;position:relative}
+.orb-wrap{width:min(62vh,520px,100%);aspect-ratio:1;position:relative;filter:drop-shadow(0 0 22px #bd7c2b22)}
+canvas{width:100%;height:100%;display:block}
+.core-label{text-align:center;margin-top:-4px;letter-spacing:3px;color:#d9a45c;font-size:11px}
+.core-label b{display:block;font-size:19px;letter-spacing:5px;color:#e9e5dc;font-weight:500;margin-bottom:3px}
+.chat{width:min(650px,100%);margin-top:16px;border:1px solid #29343c;border-radius:12px;background:#080e14dd;overflow:hidden}
+.messages{height:130px;overflow:auto;padding:12px 15px;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:90%;padding:8px 11px;border-radius:9px;background:#111c25;color:#dbe1e1}.msg.user{align-self:flex-end;background:#182b35}.msg.assistant{border-left:2px solid var(--amber)}
+.composer{display:flex;gap:8px;padding:10px;border-top:1px solid #26323a}.composer input{flex:1;min-width:0;background:#0a1118;border:1px solid #29353e;border-radius:8px;padding:11px;color:#fff;outline:none}.btn{border:1px solid #6b512e;background:#251b10;color:#e8b76d;border-radius:8px;padding:9px 13px;cursor:pointer}.btn:hover{background:#392713}.btn.cyan{border-color:#286071;background:#10232a;color:#83d2e1}.btn:disabled{opacity:.45;cursor:wait}
+.quick{display:grid;gap:9px}.quick button{text-align:left;width:100%;background:#0c151d;border:1px solid #29353e;color:#c8d0d0;border-radius:8px;padding:11px;cursor:pointer}.quick button:hover{border-color:#9a6b34}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-top:1px solid #25313a;background:#080d12}.footnote{color:#74838b;font-size:11px}
+.auth{position:fixed;inset:0;background:#030609ed;display:grid;place-items:center;z-index:5;padding:20px}.auth-card{width:min(420px,100%);padding:26px;background:#0d151d;border:1px solid #4a3924;border-radius:14px}.auth-card h2{margin-top:0;color:#e4ae62}.auth-card input{display:block;width:100%;padding:12px;margin:9px 0 14px;border-radius:7px;border:1px solid #33414b;background:#080d12;color:white}
+.hidden{display:none!important}#notice{min-height:18px;color:#d6a25a;font-size:12px;margin-top:7px}
+@media(max-width:1050px){.main{grid-template-columns:210px 1fr}.right{display:none}}@media(max-width:760px){.main{grid-template-columns:1fr;padding:12px}.left{display:none}.orb-wrap{width:min(48vh,390px,100%)}.top,.footer{padding:0 14px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand">SKYGROW <span>JARVIS</span></div><div class="status"><i class="led"></i><span id="state">SYSTEM STANDBY</span></div><div class="small" id="userLabel">NOT CONNECTED</div></header>
+<main class="main">
+<aside class="panel left"><h3>System status</h3><div class="metric"><strong id="aiStatus">AI core offline</strong><span>PERSONAL ASSISTANT</span></div><div class="metric"><strong id="voiceStatus">Voice ready</strong><span>MICROPHONE</span></div><div class="metric"><strong>SkyGrow project</strong><span>CONNECTED BACKEND</span></div><h3 style="margin-top:25px">Mission profile</h3><p class="small">Aviation learning · Website support · Research · Agent health checks</p><p class="small">Safety mode: read and analyse first. Ask before changing or publishing anything.</p></aside>
+<section class="center">
+<div class="orb-wrap"><canvas id="orb" width="700" height="700"></canvas></div>
+<div class="core-label"><b>J.A.R.V.I.S.</b>AVIATION INTELLIGENCE CORE</div>
+<div class="chat"><div class="messages" id="messages"><div class="msg assistant">Good day. JARVIS is ready. Sign in to your SkyGrow account to activate the AI core.</div></div><form class="composer" id="chatForm"><input id="message" autocomplete="off" placeholder="Ask JARVIS anything..." aria-label="Message"><button class="btn cyan" id="send">SEND</button><button class="btn" type="button" id="mic">MIC</button></form></div>
+<div id="notice"></div>
+</section>
+<aside class="panel right"><h3>Quick systems</h3><div class="quick"><button data-url="https://skygrow.vercel.app">↗ Open SkyGrow website</button><button data-url="https://github.com/madara121275-glitch/skygrow">⌘ GitHub project</button><button data-url="https://supabase.com/dashboard/project/xghlwfdbsopzxzjiququ">◈ Supabase control room</button></div><h3 style="margin-top:26px">Knowledge modules</h3><div class="metric"><strong>Aviation knowledge</strong><span>LEARNING SUPPORT</span></div><div class="metric"><strong>Website diagnostics</strong><span>ASSISTED REVIEW</span></div><div class="metric"><strong>AI agent checks</strong><span>MANUAL TEST GUIDANCE</span></div><p class="small">JARVIS will not make website changes or deploy code without your confirmation.</p></aside>
+</main>
+<footer class="footer"><div class="footnote">SKYGROW JARVIS · LOCAL DESKTOP APP · AI REQUIRES INTERNET</div><div><button class="btn" id="loginBtn">SIGN IN</button><button class="btn" id="logoutBtn">SIGN OUT</button></div></footer>
+</div>
+<div class="auth" id="auth"><div class="auth-card"><h2>Connect your SkyGrow account</h2><p class="small">Use the same email and password you use to sign in to SkyGrow. Your password is sent directly to Supabase Auth and is not stored by this app.</p><form id="authForm"><label>Email</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><button class="btn cyan" style="width:100%">CONNECT JARVIS</button></form><div id="authNotice"></div></div></div>
+<script>
+const SUPABASE_URL="https://xghlwfdbsopzxzjiququ.supabase.co";
+const SUPABASE_KEY="sb_publishable_nhq7GyOIdhTLt178JFWXGA_gjUDMOSj";
+const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id),messages=$("messages");
+let history=[],busy=false,recognition=null;
+function sayState(s){$("state").textContent=s.toUpperCase()}
+function addMessage(role,text){const el=document.createElement("div");el.className="msg "+role;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight}
+function setNotice(t){$("notice").textContent=t}
+function updateSession(session){const yes=!!session;$("auth").classList.toggle("hidden",yes);$("userLabel").textContent=yes?session.user.email:"NOT CONNECTED";$("aiStatus").textContent=yes?"AI core connected":"AI core offline";$("loginBtn").classList.toggle("hidden",yes);$("logoutBtn").classList.toggle("hidden",!yes);sayState(yes?"READY":"SYSTEM STANDBY")}
+supabase.auth.onAuthStateChange((_event,session)=>updateSession(session));
+async function signIn(e){e.preventDefault();$("authNotice").textContent="Connecting securely...";const {data,error}=await supabase.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){$("authNotice").textContent=error.message;return}updateSession(data.session);$("authNotice").textContent=""}
+$("authForm").addEventListener("submit",signIn);
+$("loginBtn").onclick=()=>$("auth").classList.remove("hidden");
+$("logoutBtn").onclick=async()=>{await supabase.auth.signOut();updateSession(null)};
+async function ask(text){if(busy||!text.trim())return;const {data:{session}}=await supabase.auth.getSession();if(!session){$("auth").classList.remove("hidden");return}busy=true;$("send").disabled=true;addMessage("user",text);history.push({role:"user",text});$("message").value="";sayState("Thinking");setNotice("JARVIS is analysing your request...");try{const {data,error}=await supabase.functions.invoke("skygrow-jarvis",{body:{message:text,history:history.slice(-8)}});if(error)throw error;const answer=data?.reply||"I could not form a response.";addMessage("assistant",answer);history.push({role:"assistant",text:answer});sayState("Responding");if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(answer);u.rate=1;u.pitch=.92;speechSynthesis.speak(u)}setNotice("Response generated. Verify important aviation and operational information against official sources.")}catch(err){addMessage("assistant","I couldn't reach the AI service. Check that the JARVIS Edge Function has been deployed and your account is signed in.");setNotice(err.message||"AI connection failed.");sayState("Connection issue")}finally{busy=false;$("send").disabled=false}}
+$("chatForm").addEventListener("submit",e=>{e.preventDefault();ask($("message").value)});
+$("mic").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setNotice("Voice input is not available in this build. You can still type.");return}if(recognition){recognition.stop();recognition=null;$("mic").textContent="MIC";return}recognition=new SR();recognition.lang="en-IN";recognition.interimResults=false;recognition.continuous=false;recognition.onstart=()=>{sayState("Listening");$("voiceStatus").textContent="Listening...";$("mic").textContent="STOP"};recognition.onresult=e=>{$("message").value=e.results[0][0].transcript};recognition.onerror=()=>setNotice("Microphone unavailable or permission denied.");recognition.onend=()=>{recognition=null;$("mic").textContent="MIC";$("voiceStatus").textContent="Voice ready";sayState("Ready")};recognition.start()};
+document.querySelectorAll("[data-url]").forEach(b=>b.onclick=()=>window.jarvisDesktop.openExternal(b.dataset.url));
+const canvas=$("orb"),ctx=canvas.getContext("2d"),N=950,pts=[];
+for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=Math.PI*(3-Math.sqrt(5))*i;pts.push({x:Math.cos(a)*r,y,z:Math.sin(a)*r,phase:Math.random()*6.28})}
+let tick=0;function draw(){const w=canvas.width,h=canvas.height,cx=w/2,cy=h/2,R=245;ctx.clearRect(0,0,w,h);tick+=.003;const rot=tick;ctx.save();ctx.translate(cx,cy);
+for(let k=0;k<3;k++){ctx.save();ctx.rotate(rot*(k%2?-.45:.6)+k*1.1);ctx.scale(1,k===1?.34:.62);ctx.beginPath();ctx.ellipse(0,0,R*(1+k*.08),R*(1+k*.08),0,0,Math.PI*2);ctx.strokeStyle="rgba(202,137,60,"+(k===1?.34:.18)+")";ctx.lineWidth=1.2;ctx.stroke();ctx.restore()}
+for(const p of pts){const x=p.x*Math.cos(rot)-p.z*Math.sin(rot),z=p.x*Math.sin(rot)+p.z*Math.cos(rot),scale=R/(R+z*80),px=x*R,py=p.y*R;const depth=(z+1)/2,tw=.45+.55*Math.sin(tick*5+p.phase);ctx.fillStyle="rgba(226,157,72,"+(0.16+depth*.72)*tw+")";ctx.fillRect(px,py,1.2+depth*1.6,1.2+depth*1.6)}
+for(let i=0;i<24;i++){const a=tick*.5+i*Math.PI/12;ctx.beginPath();ctx.arc(0,0,R*(.83+(i%4)*.055),a,a+.025);ctx.strokeStyle="rgba(225,157,76,.42)";ctx.lineWidth=2;ctx.stroke()}
+const g=ctx.createRadialGradient(-25,-35,10,0,0,R*.78);g.addColorStop(0,"rgba(232,173,91,.12)");g.addColorStop(.65,"rgba(180,111,45,.035)");g.addColorStop(1,"rgba(8,12,16,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fill();ctx.restore();requestAnimationFrame(draw)}draw();
+</script>
+</body></html>
