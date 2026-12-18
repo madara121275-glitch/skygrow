@@ -1,3 +1,5 @@
+project_id = "xghlwfdbsopzxzjiququ"
+
 [functions.skygrow-interview-coach]
 verify_jwt = true
 
