@@ -206,6 +206,7 @@ body.dark-mode nav#mainMenu{background:#1e293b}
 <button data-tab="aviation"><span class="nav-ico">✈</span> Aviation lessons</button>
 <button data-tab="interview"><span class="nav-ico">▣</span> Daily airline knowledge</button>
 <button data-tab="speak"><span class="nav-ico">◉</span> Speaking practice</button>
+<button data-tab="speaking-ai"><span class="nav-ico">🎙</span> AI Speaking Coach</button>
 <button data-tab="readwrite"><span class="nav-ico">▤</span> Reading & writing</button>
 <div class="side-label">CAREER & PRODUCTIVITY</div>
 <button data-tab="interview"><span class="nav-ico">✦</span> Interview academy</button>
@@ -329,6 +330,20 @@ body.dark-mode nav#mainMenu{background:#1e293b}
   <div class="field"><label for="speakReflection">After speaking, write one thing you did well and one thing to improve.</label><textarea id="speakReflection" placeholder="I spoke clearly about... Next time I will..."></textarea></div>
   <button class="btn primary" onclick="saveReflection('speakReflection')">Save reflection</button><div id="speakResult" aria-live="polite"></div>
  </article>
+</section>
+
+<section id="speaking-ai" class="tab hidden">
+ <div class="page-heading"><div><div class="eyebrow">SKYGROW AI SPEAKING ACADEMY</div><h2>AI Aviation Speaking Coach</h2><p class="muted">Speak in English, learn aviation knowledge and practise real airport and airline situations.</p></div></div>
+ <article class="card">
+  <div class="notice"><strong>Learn while you speak:</strong> The coach uses beginner-friendly aviation knowledge, explains technical terms simply and avoids guessing safety or regulatory details.</div>
+  <div class="field"><label for="speakingTopic">Choose your practice topic</label><select id="speakingTopic"><option value="general aviation">Aviation basics and airport knowledge</option><option value="airport ground staff">Airport ground staff</option><option value="cabin crew">Cabin crew and passenger safety</option><option value="check-in and boarding">Check-in, baggage and boarding</option><option value="ticketing and reservations">Ticketing, reservations and PNR</option><option value="airport operations and ramp safety">Airport operations and ramp safety</option><option value="dangerous goods awareness">Dangerous goods awareness</option><option value="customer service">Airline customer service</option><option value="airline interview">Airline job interview</option></select></div>
+  <div class="field"><label for="speakingPrompt">Practice question</label><p id="speakingPrompt" class="lesson">How would you explain the importance of passenger safety at an airport?</p></div>
+  <div class="row"><button class="btn" id="newSpeakingQuestion" type="button">New question</button><button class="btn" id="readSpeakingQuestion" type="button">🔊 Read question</button></div>
+  <div class="field"><label for="speakingAnswer">Your spoken or typed answer</label><textarea id="speakingAnswer" placeholder="Press Start speaking and answer in English, or type your answer here..."></textarea></div>
+  <div class="row"><button class="btn primary" id="startSpeaking" type="button">🎙 Start speaking</button><button class="btn" id="stopSpeaking" type="button" disabled>Stop</button><button class="btn primary" id="reviewSpeaking" type="button">Review my answer</button></div>
+  <p class="muted" id="speakingStatus" aria-live="polite">Voice input depends on browser support. You can always type your answer.</p><div id="speakingFeedback" aria-live="polite"></div>
+ </article>
+ <article class="card" style="margin-top:16px"><h3>What the coach checks</h3><div class="grid"><div><strong>English communication</strong><p class="muted">Clarity, grammar, vocabulary and confidence-building tips.</p></div><div><strong>Aviation knowledge</strong><p class="muted">Correct concepts, safety awareness and role-specific understanding.</p></div></div><p class="muted">AI feedback needs the secure speaking-coach function to be deployed. Browser speech recognition may not work in every browser.</p></article>
 </section>
 
 <section id="readwrite" class="tab hidden">
@@ -531,6 +546,53 @@ async function runAiSystemCheck(){
  finally{button.disabled=false;button.textContent='Run all AI tests';}
 }
 $('runAiSystemCheck').addEventListener('click',runAiSystemCheck);
+
+
+const speakingQuestions={
+ "general aviation":["What is the difference between an airport and an airline?","Explain the main steps a passenger follows before boarding a flight.","Why is clear communication important in aviation?"],
+ "airport ground staff":["How would you help a passenger who has arrived late for check-in?","What would you do if a passenger reported missing baggage?","How can ground staff keep a boarding queue organised and safe?"],
+ "cabin crew":["Why is passenger safety the main responsibility of cabin crew?","How would you assist a nervous passenger during turbulence?","Why must cabin crew follow safety procedures and instructions?"],
+ "check-in and boarding":["What documents may a passenger need for an international journey?","What is a boarding pass and what information does it show?","Why must passenger and baggage details be checked carefully?"],
+ "ticketing and reservations":["What does PNR stand for and what information does it contain?","Why should ticketing staff explain fare rules clearly?","What would you do if a passenger's name did not match their travel document?"],
+ "airport operations and ramp safety":["Why must people follow marked safety areas on the airport apron?","What should you do if you notice an unsafe condition near an aircraft?","Why is coordination important between ramp teams and other airport departments?"],
+ "dangerous goods awareness":["What are dangerous goods in air transport?","What should you do if you suspect an undeclared dangerous item in baggage?","Why must staff never guess how to handle an unknown substance?"],
+ "customer service":["How would you respond to an upset passenger whose flight is delayed?","How can you communicate bad news to a passenger politely?","What does good customer service mean in an airline?"],
+ "airline interview":["Tell me about yourself and why you want to work in aviation.","What are your strengths for an airline customer-facing role?","How would you handle pressure during a busy airport shift?"]
+};
+let speakingQuestionIndex=0,speakingRecognition=null;
+function setSpeakingQuestion(){const topic=$('speakingTopic').value,qs=speakingQuestions[topic]||speakingQuestions['general aviation'];$('speakingPrompt').textContent=qs[speakingQuestionIndex%qs.length];$('speakingAnswer').value='';$('speakingFeedback').innerHTML='';}
+$('speakingTopic').addEventListener('change',()=>{speakingQuestionIndex=0;setSpeakingQuestion();});
+$('newSpeakingQuestion').addEventListener('click',()=>{speakingQuestionIndex++;setSpeakingQuestion();});
+$('readSpeakingQuestion').addEventListener('click',()=>{if(!('speechSynthesis'in window)){$('speakingStatus').textContent='Speech playback is not supported in this browser.';return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('speakingPrompt').textContent);u.lang='en-IN';u.rate=.9;window.speechSynthesis.speak(u);});
+$('startSpeaking').addEventListener('click',()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('speakingStatus').textContent='Speech recognition is unavailable in this browser. Try updated Chrome or type your answer.';return;}
+ if(speakingRecognition){speakingRecognition.stop();speakingRecognition=null;}
+ speakingRecognition=new SR();speakingRecognition.lang='en-IN';speakingRecognition.interimResults=true;speakingRecognition.continuous=true;
+ $('speakingStatus').textContent='Listening… Speak clearly in English. Press Stop when finished.';$('startSpeaking').disabled=true;$('stopSpeaking').disabled=false;
+ speakingRecognition.onresult=e=>{let finalText='';for(let i=0;i<e.results.length;i++)if(e.results[i].isFinal)finalText+=e.results[i][0].transcript+' ';$('speakingAnswer').value=finalText.trim();};
+ speakingRecognition.onerror=e=>{$('speakingStatus').textContent='Microphone error: '+e.error+'. Check microphone permission or type your answer.';};
+ speakingRecognition.onend=()=>{$('startSpeaking').disabled=false;$('stopSpeaking').disabled=true;speakingRecognition=null;if($('speakingAnswer').value.trim())$('speakingStatus').textContent='Speech captured. Review the text, then ask the AI coach for feedback.';};
+ speakingRecognition.start();
+});
+$('stopSpeaking').addEventListener('click',()=>{if(speakingRecognition)speakingRecognition.stop();});
+$('reviewSpeaking').addEventListener('click',async()=>{
+ const answer=$('speakingAnswer').value.trim(),question=$('speakingPrompt').textContent,topic=$('speakingTopic').value,button=$('reviewSpeaking');
+ if(!answer){$('speakingStatus').textContent='Please speak or type an answer first.';return;}
+ const client=window.skyGrowSupabase;if(!client){$('speakingStatus').textContent='Secure SkyGrow connection is unavailable. Refresh and try again.';return;}
+ button.disabled=true;button.textContent='AI is reviewing…';$('speakingStatus').textContent='Checking your SkyGrow sign-in and reviewing your aviation answer…';
+ try{
+  const {data:{session},error:authError}=await client.auth.getSession();if(authError)throw authError;if(!session){$('speakingStatus').textContent='Please sign in to use personalised AI speaking feedback.';return;}
+  const {data,error}=await client.functions.invoke('skygrow-speaking-coach',{body:{question,answer,topic}});
+  if(error)throw error;if(!data||typeof data.score!=='number'||!data.feedback)throw new Error('Incomplete AI feedback response.');
+  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const list=a=>Array.isArray(a)?a.map(x=>'<li>'+safe(x)+'</li>').join(''):'';
+  $('speakingFeedback').innerHTML='<div class="result"><h3>AI Speaking Coach feedback</h3><p><strong>Overall score: '+safe(data.score)+'/10</strong></p><p>'+safe(data.feedback)+'</p><h4>English improvements</h4><ul>'+list(data.language_improvements)+'</ul><h4>Aviation knowledge</h4><p>'+safe(data.aviation_knowledge_check)+'</p><h4>Key points to learn</h4><ul>'+list(data.knowledge_points)+'</ul><h4>Try saying it this way</h4><p>'+safe(data.model_answer).replace(/\n/g,'<br>')+'</p><p><strong>Next speaking tip:</strong> '+safe(data.next_tip)+'</p></div>';
+  $('speakingStatus').textContent='Your speaking and aviation knowledge review is ready.';data.activities++;saveData();
+ }catch(err){console.error('SkyGrow speaking coach:',err);$('speakingStatus').textContent='The AI Speaking Coach is not connected yet. Deploy its secure function and configure the Gemini API secret.';$('speakingFeedback').innerHTML='<div class="notice">Your answer is still here. Try again after the AI service is activated.</div>';}
+ finally{button.disabled=false;button.textContent='Review my answer';}
+});
+setSpeakingQuestion();
 
 recordVisit();
 document.querySelectorAll('nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
