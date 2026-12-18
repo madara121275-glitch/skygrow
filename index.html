@@ -339,12 +339,17 @@ body.dark-mode nav#mainMenu{background:#1e293b}
  <article class="card">
   <img class="topic-photo" src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1400&q=80" alt="Study desk with notes for a focused learning session" loading="lazy">
   <p class="topic-caption">Create a quiet space, choose one task and focus until the timer ends.</p>
-  <div class="eyebrow">Reduce scrolling</div><h2>Short focus session</h2>
-  <p>Choose a small offline-friendly activity. Put distracting apps away while the timer runs.</p>
-  <div class="row"><div><div class="big" id="focusDisplay">05:00</div><div class="muted">Focus countdown</div></div><div><button class="btn primary" onclick="startFocus()">Start 5 minutes</button><button class="btn" onclick="resetFocus()">Reset</button></div></div>
-  <div class="progress"><span id="focusProgress"></span></div>
-  <div class="field"><label for="focusTask">What will you do during this session?</label><select id="focusTask"><option>Read an aviation lesson</option><option>Practise speaking aloud</option><option>Read a book or article</option><option>Write a short paragraph</option><option>Review aviation vocabulary</option></select></div>
-  <p class="notice">SkyGrow does not block apps or track your device screen time. It helps you plan focused practice. Use your phone's built-in Screen Time or Digital Wellbeing settings to set app limits.</p>
+  <div class="eyebrow">SKYGROW STUDY TIMER</div><h2>Focus on one task</h2>
+  <p>Choose your study time, start the timer and keep learning without leaving SkyGrow.</p>
+  <div class="field"><label for="focusDuration">Choose session length</label><select id="focusDuration" onchange="chooseFocusDuration()"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20" selected>20 minutes</option><option value="25">25 minutes</option></select></div>
+  <div style="text-align:center;padding:22px 12px">
+   <div class="big" id="focusDisplay" style="font-size:clamp(3rem,12vw,5rem);font-variant-numeric:tabular-nums">20:00</div>
+   <div class="muted" id="focusStatus">Ready when you are</div>
+   <div class="progress" style="max-width:480px;margin:18px auto"><span id="focusProgress"></span></div>
+   <div class="row" style="justify-content:center;gap:10px"><button class="btn primary" id="focusStartBtn" type="button" onclick="startFocus()">Start focus</button><button class="btn" id="focusPauseBtn" type="button" onclick="pauseFocus()" disabled>Pause</button><button class="btn" type="button" onclick="resetFocus()">Reset</button></div>
+  </div>
+  <div class="field"><label for="focusTask">What will you do during this session?</label><select id="focusTask"><option>Read an aviation lesson</option><option>Practise speaking aloud</option><option>Read a book or article</option><option>Write a short paragraph</option><option>Review aviation vocabulary</option><option>Practise interview questions</option></select></div>
+  <p class="notice">Keep SkyGrow open while the timer runs. The timer does not block other apps or track your device screen time.</p>
   <div id="focusResult" aria-live="polite"></div>
  </article>
 </section>
@@ -453,10 +458,44 @@ let speakInterval=null,speakLeft=60;
 function showSpeakTimer(){$('timerDisplay').textContent=String(Math.floor(speakLeft/60)).padStart(2,'0')+':'+String(speakLeft%60).padStart(2,'0')}
 function startTimer(){if(speakInterval)return;$('timerStart').disabled=true;speakInterval=setInterval(()=>{speakLeft--;showSpeakTimer();if(speakLeft<=0){clearInterval(speakInterval);speakInterval=null;$('timerStart').disabled=false;$('speakResult').innerHTML='<div class="result">One minute completed! Write your reflection below.</div>';data.activities++;saveData()}},1000)}
 function resetTimer(){clearInterval(speakInterval);speakInterval=null;speakLeft=60;$('timerStart').disabled=false;showSpeakTimer()}
-let focusInterval=null,focusLeft=300;
-function showFocusTimer(){$('focusDisplay').textContent=String(Math.floor(focusLeft/60)).padStart(2,'0')+':'+String(focusLeft%60).padStart(2,'0');$('focusProgress').style.width=((300-focusLeft)/300*100)+'%'}
-function startFocus(){if(focusInterval)return;focusInterval=setInterval(()=>{focusLeft--;showFocusTimer();if(focusLeft<=0){clearInterval(focusInterval);focusInterval=null;data.minutes+=5;data.activities++;saveData();$('focusResult').innerHTML='<div class="result">Focus session complete! You logged 5 minutes. Take a short break.</div>'}},1000)}
-function resetFocus(){clearInterval(focusInterval);focusInterval=null;focusLeft=300;showFocusTimer();$('focusResult').innerHTML=''}
+let focusInterval=null,focusDuration=20,focusLeft=1200,focusRunning=false;
+function showFocusTimer(){
+ $('focusDisplay').textContent=String(Math.floor(focusLeft/60)).padStart(2,'0')+':'+String(focusLeft%60).padStart(2,'0');
+ $('focusProgress').style.width=((focusDuration*60-focusLeft)/(focusDuration*60)*100)+'%';
+ $('focusStatus').textContent=focusRunning?'Stay focused — you are doing great!':focusLeft===0?'Session completed':'Ready when you are';
+ $('focusStartBtn').textContent=focusRunning?'Timer running':focusLeft<(focusDuration*60)?'Resume focus':'Start focus';
+ $('focusStartBtn').disabled=focusRunning||focusLeft===0;
+ $('focusPauseBtn').disabled=!focusRunning;
+}
+function chooseFocusDuration(){
+ if(focusRunning)return;
+ focusDuration=Number($('focusDuration').value)||20;
+ focusLeft=focusDuration*60;
+ $('focusResult').innerHTML='';
+ showFocusTimer();
+}
+function startFocus(){
+ if(focusInterval||focusLeft<=0)return;
+ focusRunning=true;showFocusTimer();
+ focusInterval=setInterval(()=>{
+  focusLeft--;showFocusTimer();
+  if(focusLeft<=0){
+   clearInterval(focusInterval);focusInterval=null;focusRunning=false;
+   data.minutes+=focusDuration;data.activities++;saveData();showFocusTimer();
+   $('focusResult').innerHTML='<div class="result">🎉 Focus session complete! You logged '+focusDuration+' focused minutes for: '+$('focusTask').value+'. Take a short break before your next session.</div>';
+   if('Notification' in window && Notification.permission==='granted') new Notification('SkyGrow focus session complete',{body:'Great work! You completed '+focusDuration+' minutes.'});
+  }
+ },1000);
+}
+function pauseFocus(){
+ if(!focusInterval)return;
+ clearInterval(focusInterval);focusInterval=null;focusRunning=false;showFocusTimer();
+}
+function resetFocus(){
+ clearInterval(focusInterval);focusInterval=null;focusRunning=false;
+ focusDuration=Number($('focusDuration').value)||20;focusLeft=focusDuration*60;
+ $('focusResult').innerHTML='';showFocusTimer();
+}
 
 const dailyAirlineLessons=[
  {title:"Day 1 • The airline industry",lesson:"Airlines operate flights to transport passengers and cargo. Airports provide the facilities where aircraft arrive, depart and are serviced. Many teams work together to keep journeys safe and organised.",fact:"IATA represents airlines and supports industry standards; ICAO is a United Nations specialised agency that works with states on international civil aviation standards.",question:"What is one difference between an airline and an airport?",keywords:["airline","flight","airport","facility"] ,sample:"An airline operates flights and carries passengers or cargo. An airport provides facilities for aircraft and passengers, such as terminals and runways."},
