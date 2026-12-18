@@ -85,6 +85,25 @@ body.dark-mode footer{color:#a9bac8}
 @media(max-width:700px){.menu-tools{width:100%;justify-content:flex-start}.top{flex-wrap:wrap}.menu-tools button{flex:1}nav{flex-wrap:wrap}nav button{flex:1 1 auto}}
 
 
+/* Sidebar navigation and learning progress */
+nav#mainMenu{align-items:stretch}
+.side-brand{font-size:1.35rem;font-weight:800;color:#f8fafc;letter-spacing:-.4px;padding:3px 12px 24px}
+.side-brand span{color:#a5a3ff}
+.side-brand small{display:block;font-size:.58rem;letter-spacing:1.8px;color:#8392aa;font-weight:700;margin-top:4px}
+.side-label{font-size:.65rem;letter-spacing:1.3px;color:#74839b;font-weight:800;padding:12px 12px 3px}
+nav#mainMenu button{display:flex;align-items:center;gap:12px}
+.nav-ico{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem;flex:0 0 22px}
+.side-footer{margin-top:auto;padding:20px 10px 8px;color:#8796ad;font-size:.76rem;border-top:1px solid #34425a}
+.online-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c58b;margin-right:7px}
+.page-heading{display:flex;justify-content:space-between;align-items:center;margin:10px 0 18px}
+.page-heading h2{margin:4px 0}
+.weekly-chart{height:205px;display:flex;align-items:flex-end;justify-content:space-around;gap:12px;padding:18px 8px 4px;border-bottom:1px solid #3a4964}
+.weekly-bar-wrap{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.weekly-bar{width:min(38px,70%);min-height:4px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#8c89ff,#5f5de0);transition:height .25s}
+.weekly-bar-wrap strong{font-size:.72rem;color:#e8edf8}
+.weekly-bar-wrap small{font-size:.68rem;color:#9aa8bf}
+@media(max-width:700px){nav#mainMenu{align-items:center}.side-brand,.side-label,.side-footer{display:none}nav#mainMenu{flex-wrap:nowrap}nav#mainMenu button{flex:0 0 auto}}
+
 /* SkyGrow dashboard theme inspired by the supplied reference */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root{--navy:#e8edf8;--blue:#7775f5;--sky:#202b42;--gold:#a5a3ff;--ink:#e8edf8;--muted:#9aa8bf;--white:#1d293e;--green:#22c58b;--line:#2c3a53;--page-bg:#0f172a}
@@ -178,7 +197,21 @@ body.dark-mode nav#mainMenu{background:#1e293b}
 </section>
 
 <nav id="mainMenu" aria-label="Main sections">
-<button class="active" data-tab="home">Home</button><button data-tab="aviation">Aviation</button><button data-tab="speak">Speaking</button><button data-tab="readwrite">Reading & Writing</button><button data-tab="interview">AI Interview Academy</button><button data-tab="focus">Focus time</button>
+<div class="side-brand">✈ <span>SkyGrow</span><small>LEARN • SPEAK • GROW</small></div>
+<div class="side-label">WORKSPACE</div>
+<button class="active" data-tab="home"><span class="nav-ico">⌂</span> Overview</button>
+<div class="side-label">MY LEARNING</div>
+<button data-tab="aviation"><span class="nav-ico">✈</span> Aviation lessons</button>
+<button data-tab="interview"><span class="nav-ico">▣</span> Daily airline knowledge</button>
+<button data-tab="speak"><span class="nav-ico">◉</span> Speaking practice</button>
+<button data-tab="readwrite"><span class="nav-ico">▤</span> Reading & writing</button>
+<div class="side-label">CAREER & PRODUCTIVITY</div>
+<button data-tab="interview"><span class="nav-ico">✦</span> Interview academy</button>
+<button data-tab="focus"><span class="nav-ico">◷</span> Focus timer</button>
+<div class="side-label">MY ACCOUNT</div>
+<button data-tab="progress"><span class="nav-ico">▥</span> My progress</button>
+<button type="button" id="accountMenuLink"><span class="nav-ico">◎</span> Login / account</button>
+<div class="side-footer"><span class="online-dot"></span> Your learning space</div>
 </nav>
 
 <section id="home" class="tab">
@@ -196,6 +229,18 @@ body.dark-mode nav#mainMenu{background:#1e293b}
     </article>
   </div>
   <article class="card" style="margin-top:16px"><h3>Today's small challenge</h3><p id="dailyChallenge">Explain what an airport ramp is in your own words.</p><button class="btn primary" onclick="showTab('speak')">Practise speaking</button></article>
+</section>
+
+<section id="progress" class="tab hidden">
+ <div class="page-heading"><div><div class="eyebrow">YOUR JOURNEY</div><h2>My learning progress</h2><p class="muted">A simple view of your activity on this device and browser.</p></div></div>
+ <div class="grid progress-metrics">
+  <article class="card"><div class="eyebrow">Today's logins</div><div class="big" id="progressLogins">1</div><p class="muted">Visits today on this device</p></article>
+  <article class="card"><div class="eyebrow">Activities completed</div><div class="big" id="progressActivities">0</div><p class="muted">Recorded learning activities today</p></article>
+  <article class="card"><div class="eyebrow">Focus minutes</div><div class="big" id="progressMinutes">0</div><p class="muted">Completed focus sessions today</p></article>
+  <article class="card"><div class="eyebrow">Learning days</div><div class="big" id="progressDays">1</div><p class="muted">Days with a recorded visit</p></article>
+ </div>
+ <article class="card" style="margin-top:16px"><div class="row"><div><h3>Last 7 days</h3><p class="muted">Daily learning activity</p></div><span class="tag">On this browser</span></div><div id="weeklyProgressChart" class="weekly-chart" aria-label="Activity graph for the last seven days"></div><p class="muted" style="font-size:.82rem">Your activity is currently stored in this browser only. It is not yet synced between student devices or to the admin dashboard.</p></article>
+ <article class="card" style="margin-top:16px"><h3>Keep growing</h3><p>Complete an aviation lesson, practise speaking, write a reflection or finish a focus session to build your learning record.</p><button class="btn primary" type="button" onclick="showTab('aviation')">Continue learning</button></article>
 </section>
 
 <section id="aviation" class="tab hidden">
@@ -366,10 +411,16 @@ const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
 function getData(){try{return JSON.parse(localStorage.getItem('skygrowData'))||{date:today,minutes:0,activities:0}}catch(e){return {date:today,minutes:0,activities:0}}}
 let data=getData();if(data.date!==today)data={date:today,minutes:0,activities:0};
-function saveData(){localStorage.setItem('skygrowData',JSON.stringify(data));updateHome()}
+function getHistory(){try{return JSON.parse(localStorage.getItem('skygrowHistory'))||{}}catch(e){return {}}}
+let history=getHistory();
+function recordVisit(){history[today]=history[today]||{logins:0,activities:0,minutes:0};if(!sessionStorage.getItem('skygrowVisited')){history[today].logins=(history[today].logins||0)+1;sessionStorage.setItem('skygrowVisited','yes')}localStorage.setItem('skygrowHistory',JSON.stringify(history))}
+function saveData(){localStorage.setItem('skygrowData',JSON.stringify(data));history[today]=history[today]||{logins:0,activities:0,minutes:0};history[today].activities=data.activities;history[today].minutes=data.minutes;localStorage.setItem('skygrowHistory',JSON.stringify(history));updateHome();updateProgress()}
 function updateHome(){$('streakPoints').textContent=data.activities;$('minutesToday').textContent=data.minutes;$('dailyProgress').style.width=Math.min(100,data.minutes/20*100)+'%'}
-function showTab(tab){const mainEl=document.querySelector('main');const keepY=window.scrollY;mainEl.style.minHeight=Math.max(mainEl.offsetHeight,keepY+window.innerHeight-mainEl.offsetTop)+'px';document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function updateProgress(){if(!$('progressLogins'))return;const days=Object.keys(history).filter(d=>{const age=(new Date(today)-new Date(d))/86400000;return age>=0&&age<7});$('progressLogins').textContent=(history[today]?.logins)||0;$('progressActivities').textContent=data.activities;$('progressMinutes').textContent=data.minutes;$('progressDays').textContent=days.length;const chart=$('weeklyProgressChart');chart.innerHTML='';const labels=[];for(let i=6;i>=0;i--){const dt=new Date(today+'T12:00:00');dt.setDate(dt.getDate()-i);const key=dt.toISOString().slice(0,10);labels.push({key,label:dt.toLocaleDateString('en',{weekday:'short'}),v:history[key]?.activities||0})}const max=Math.max(1,...labels.map(x=>x.v));labels.forEach(x=>{const wrap=document.createElement('div');wrap.className='weekly-bar-wrap';const val=document.createElement('strong');val.textContent=x.v;const bar=document.createElement('div');bar.className='weekly-bar';bar.style.height=Math.max(3,x.v/max*72)+'%';const day=document.createElement('small');day.textContent=x.label;wrap.append(val,bar,day);chart.appendChild(wrap)})}
+function showTab(tab){const mainEl=document.querySelector('main');const keepY=window.scrollY;mainEl.style.minHeight=Math.max(mainEl.offsetHeight,keepY+window.innerHeight-mainEl.offsetTop)+'px';document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='progress')updateProgress()}
+recordVisit();
+document.querySelectorAll('nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+document.getElementById('accountMenuLink').addEventListener('click',()=>document.getElementById('accountCard').scrollIntoView({behavior:'smooth',block:'start'}));
 
 const mainMenu=document.getElementById('mainMenu');
 const menuToggle=document.getElementById('menuToggle');
