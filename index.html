@@ -237,15 +237,21 @@ body.dark-mode nav#mainMenu{background:#1e293b}
 
 <section id="home" class="tab">
   <div class="page-heading"><div><div class="eyebrow">STUDENT DASHBOARD</div><h2>Welcome to SkyGrow</h2><p class="muted">Your aviation learning space. Choose one activity and make progress today.</p></div></div>
-  <section class="news-slider" aria-label="Daily aviation news highlights">
-    <div class="news-slider-head"><div><div class="eyebrow">SKYGROW DAILY BRIEFING</div><h3>Today's Aviation News</h3><p>Explore important airline and airport headlines from India and around the world.</p></div><span class="news-live-tag">DAILY NEWS</span></div>
+  <section class="news-slider" aria-label="One daily aviation news story">
+    <div class="news-slider-head"><div><div class="eyebrow">SKYGROW DAILY BRIEFING</div><h3>One Aviation Story Today</h3><p>One selected story, a short explanation and a learning challenge.</p></div><span class="news-live-tag">ONE STORY / DAY</span></div>
     <div class="news-slide-frame">
-      <img id="homeNewsImage" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85" alt="Passenger aircraft flying above clouds">
+      <img id="homeNewsImage" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85" alt="Aviation news illustration">
       <div class="news-slide-shade"></div>
-      <div class="news-slide-copy"><span id="homeNewsCategory" class="news-slide-category">INDIA AVIATION</span><h2 id="homeNewsTitle">Latest aviation headlines from India</h2><p id="homeNewsDescription">Follow airline, airport and passenger travel developments making the news today.</p><a id="homeNewsLink" href="https://news.google.com/search?q=India+aviation+airline+airport&hl=en-IN&gl=IN&ceid=IN%3Aen" target="_blank" rel="noopener noreferrer" class="news-slide-link">Explore today's stories ↗</a></div>
+      <div class="news-slide-copy"><span id="homeNewsCategory" class="news-slide-category">TODAY'S TOP STORY</span><h2 id="homeNewsTitle">Loading today's aviation story…</h2><p id="homeNewsDescription">SkyGrow is selecting one recent aviation report for today's lesson.</p><a id="homeNewsLink" href="https://news.google.com/" target="_blank" rel="noopener noreferrer" class="news-slide-link">Read full story ↗</a></div>
     </div>
-    <div class="news-slider-controls"><button type="button" id="homeNewsPrev" aria-label="Previous news slide">←</button><div id="homeNewsDots" class="news-slider-dots" aria-label="Choose news slide"></div><button type="button" id="homeNewsNext" aria-label="Next news slide">→</button></div>
-    <p class="news-slider-note">Each slide opens the latest related headlines. Select a story from the news source to read the full report.</p>
+    <p class="news-slider-note" id="homeNewsDate">One story is shown to every student for the day.</p>
+    <div class="card" style="margin-top:14px;background:#172338">
+      <h3>News knowledge check</h3><p class="muted" id="newsQuizIntro">Read today's story, then answer these questions.</p>
+      <div class="field"><label id="newsQuestion1" for="newsAnswer1">1. What is the main event reported in this story?</label><textarea id="newsAnswer1" rows="2" placeholder="Write your answer…"></textarea></div>
+      <div class="field"><label id="newsQuestion2" for="newsAnswer2">2. Which airline, airport or aviation organisation is involved?</label><textarea id="newsAnswer2" rows="2" placeholder="Write your answer…"></textarea></div>
+      <div class="field"><label id="newsQuestion3" for="newsAnswer3">3. How could this development affect passengers or the aviation industry?</label><textarea id="newsAnswer3" rows="2" placeholder="Write your answer…"></textarea></div>
+      <button class="btn primary" type="button" id="saveNewsQuiz">Save today's answers</button><p class="muted" id="newsQuizStatus" aria-live="polite">Your answers are saved on this device.</p>
+    </div>
   </section>
   <div class="grid">
     <article class="card hero">
@@ -262,21 +268,8 @@ body.dark-mode nav#mainMenu{background:#1e293b}
 </section>
 
 <section id="news" class="tab hidden">
- <div class="page-heading"><div><div class="eyebrow">ONE IMPORTANT STORY A DAY</div><h2>Daily Aviation News</h2><p class="muted">Stay informed about important airline, airport and aviation developments.</p></div></div>
- <article class="card">
-  <div class="eyebrow">LATEST AVIATION HEADLINES · INDIA & WORLD</div>
-  <h3>Today's aviation news</h3>
-  <p>Open the latest aviation headlines and choose the most important story of the day. Focus on one story, not every headline.</p>
-  <a class="btn primary" href="https://news.google.com/search?q=aviation%20airline%20airport&hl=en-IN&gl=IN&ceid=IN%3Aen" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none">Read latest aviation news ↗</a>
-  <p class="muted" style="font-size:.84rem;margin-top:14px">News opens from Google News. SkyGrow does not yet automatically select or publish one verified headline each day.</p>
- </article>
- <article class="card" style="margin-top:16px">
-  <h3>Learn from the story</h3>
-  <p>After reading your one main story, answer these questions in your own words:</p>
-  <ol><li>What happened?</li><li>Which airline, airport or aviation organisation is involved?</li><li>Why is this news important to aviation?</li></ol>
-  <div class="field"><label for="newsReflection">Write a short summary</label><textarea id="newsReflection" placeholder="Today I learned that..."></textarea></div>
-  <p class="muted">Tip: Learn three new aviation words from the article.</p>
- </article>
+ <div class="page-heading"><div><div class="eyebrow">ONE IMPORTANT STORY A DAY</div><h2>Daily Aviation News & Quiz</h2><p class="muted">The same selected story and learning questions are shown to all students each day.</p></div></div>
+ <article class="card"><h3>Today's story is on your Home page</h3><p>Open Overview to read the selected story, view its source and complete the three related learning questions. SkyGrow keeps the daily briefing focused on one story rather than a headline feed.</p><button class="btn primary" type="button" onclick="showTab('home')">Go to today's story</button></article>
 </section>
 
 <section id="progress" class="tab hidden">
@@ -672,29 +665,62 @@ loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
 </script>
 <script>
 (function(){
- const slides=[
-  {category:"INDIA AVIATION",title:"Latest aviation headlines from India",description:"Follow airline, airport and passenger travel developments making the news today.",image:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85",alt:"Passenger aircraft flying above clouds",url:"https://news.google.com/search?q=India+aviation+airline+airport&hl=en-IN&gl=IN&ceid=IN%3Aen"},
-  {category:"AIRLINES & AIRPORTS",title:"Airline and airport industry updates",description:"Explore the latest developments from airlines, airports and aviation businesses around the world.",image:"https://images.unsplash.com/photo-1569154941061-e231b4725ef1?auto=format&fit=crop&w=1400&q=85",alt:"Airport terminal and aircraft",url:"https://news.google.com/search?q=airline+airport+industry+news&hl=en-IN&gl=IN&ceid=IN%3Aen"},
-  {category:"AVIATION SAFETY & TECHNOLOGY",title:"Safety, innovation and the future of flight",description:"Read about aviation safety, new technology, aircraft and changes shaping air travel.",image:"https://images.unsplash.com/photo-1517479149777-5f3b1511d5ad?auto=format&fit=crop&w=1400&q=85",alt:"Aircraft in flight",url:"https://news.google.com/search?q=aviation+safety+technology+news&hl=en-IN&gl=IN&ceid=IN%3Aen"}
- ];
- let current=0,timer=null;
  const $=id=>document.getElementById(id);
- function show(index){
-  current=(index+slides.length)%slides.length;const s=slides[current];
-  $("homeNewsImage").src=s.image;$("homeNewsImage").alt=s.alt;
-  $("homeNewsCategory").textContent=s.category;$("homeNewsTitle").textContent=s.title;
-  $("homeNewsDescription").textContent=s.description;$("homeNewsLink").href=s.url;
-  $("homeNewsDots").querySelectorAll("button").forEach((b,i)=>{b.classList.toggle("active",i===current);b.setAttribute("aria-current",i===current?"true":"false")});
+ const todayKey=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+ const cacheKey='skygrowDailyNews_'+todayKey;
+ const fallbackImage='https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85';
+ let dailyStory=null;
+ function renderStory(item){
+  dailyStory=item;
+  $('homeNewsTitle').textContent=item.title;
+  $('homeNewsDescription').textContent=item.description||'Read the report to understand this aviation development and why it matters.';
+  $('homeNewsCategory').textContent='TODAY’S SELECTED AVIATION STORY';
+  $('homeNewsLink').href=item.link;
+  $('homeNewsImage').src=item.image||fallbackImage;
+  $('homeNewsImage').alt='Aviation image for: '+item.title;
+  $('homeNewsDate').textContent='Daily briefing · '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'})+' · Source: '+(item.source||'Google News');
+  $('newsQuizIntro').textContent='Use details from “'+item.title+'” to answer these three questions.';
+  $('newsQuestion1').textContent='1. What happened in this news story?';
+  $('newsQuestion2').textContent='2. Which airline, airport, country or aviation organisation is mentioned?';
+  $('newsQuestion3').textContent='3. Why is this development important for passengers or the aviation industry?';
+  const saved=JSON.parse(localStorage.getItem('skygrowNewsAnswers')||'{}');
+  const prior=saved[todayKey]||{};
+  ['newsAnswer1','newsAnswer2','newsAnswer3'].forEach((id,i)=>$(id).value=prior.answers?.[i]||'');
+  $('newsQuizStatus').textContent=prior.saved?'Your answers for today are saved on this device.':'Write your answers and save your daily learning check.';
  }
- function start(){clearInterval(timer);timer=setInterval(()=>show(current+1),6500)}
- document.addEventListener("DOMContentLoaded",()=>{
-  if(!$("homeNewsImage"))return;
-  slides.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Show news slide "+(i+1));b.addEventListener("click",()=>{show(i);start()});$("homeNewsDots").appendChild(b)});
-  $("homeNewsPrev").addEventListener("click",()=>{show(current-1);start()});
-  $("homeNewsNext").addEventListener("click",()=>{show(current+1);start()});
-  show(0);start();
-  const frame=document.querySelector(".news-slider");frame.addEventListener("mouseenter",()=>clearInterval(timer));frame.addEventListener("mouseleave",start);
+ async function loadDailyStory(){
+  try{
+   const cached=localStorage.getItem(cacheKey);
+   if(cached){renderStory(JSON.parse(cached));return;}
+   const feed='https://news.google.com/rss/search?q=aviation+airline+airport+India&hl=en-IN&gl=IN&ceid=IN:en';
+   const api='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed);
+   const response=await fetch(api);
+   if(!response.ok)throw new Error('News feed unavailable');
+   const data=await response.json();
+   const items=(data.items||[]).filter(x=>x.title&&x.link);
+   if(!items.length)throw new Error('No current aviation stories were returned');
+   const item=items[0];
+   const story={title:item.title.replace(/\s+-\s+[^-]+$/,'').trim(),description:(item.description||item.content||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim().slice(0,420),link:item.link,source:item.author||data.feed?.title||'Google News',image:item.thumbnail||item.enclosure?.link||fallbackImage};
+   localStorage.setItem(cacheKey,JSON.stringify(story));
+   renderStory(story);
+  }catch(error){
+   console.error('SkyGrow daily news:',error);
+   $('homeNewsTitle').textContent='Today’s aviation story is temporarily unavailable';
+   $('homeNewsDescription').textContent='Please try again later. SkyGrow will show one selected story when the news feed is available.';
+   $('homeNewsLink').href='https://news.google.com/search?q=aviation+airline+airport+India&hl=en-IN&gl=IN&ceid=IN%3Aen';
+   $('homeNewsDate').textContent='News feed could not be reached. No unverified headline has been displayed.';
+   $('newsQuizIntro').textContent='The quiz will appear when today’s story loads.';
+  }
+ }
+ $('saveNewsQuiz').addEventListener('click',()=>{
+  const answers=['newsAnswer1','newsAnswer2','newsAnswer3'].map(id=>$(id).value.trim());
+  if(answers.some(x=>!x)){$('newsQuizStatus').textContent='Please answer all three questions before saving.';return;}
+  const saved=JSON.parse(localStorage.getItem('skygrowNewsAnswers')||'{}');
+  saved[todayKey]={answers,saved:true,story:dailyStory?.title||''};
+  localStorage.setItem('skygrowNewsAnswers',JSON.stringify(saved));
+  $('newsQuizStatus').textContent='Great work! Your three answers have been saved on this device.';
  });
+ loadDailyStory();
 })();
 </script>
 
