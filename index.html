@@ -177,6 +177,12 @@ body.dark-mode nav#mainMenu{background:#1e293b}
 .news-slider-note{font-size:.75rem;color:#9aa8bf;text-align:center;margin:4px 0 0}
 @media(max-width:600px){.news-slider{padding:12px}.news-slide-frame{height:340px}.news-slide-shade{background:linear-gradient(0deg,rgba(5,13,27,.95),rgba(5,13,27,.45) 70%,rgba(5,13,27,.1))}.news-slide-copy{left:17px;right:17px;bottom:18px}.news-slider-head{align-items:center}.news-slider-head p{font-size:.8rem}}
 
+
+.news-visual-wrap{margin:14px 0 18px;border:1px solid #3a4964;border-radius:14px;overflow:hidden;background:#111c30}
+.news-visual-wrap img{display:block;width:100%;max-height:390px;object-fit:cover}
+.news-visual-caption{padding:9px 12px;color:#aab8ce;font-size:.78rem}
+.news-visual-status{font-size:.8rem;color:#a5a3ff;margin:8px 0}
+
 </style>
 </head>
 <body>
@@ -252,7 +258,7 @@ body.dark-mode nav#mainMenu{background:#1e293b}
       <div class="news-slide-copy"><span id="homeNewsCategory" class="news-slide-category">TODAY'S TOP STORY</span><h2 id="homeNewsTitle">Loading today's aviation story…</h2><p id="homeNewsDescription">SkyGrow is selecting one recent aviation report for today's lesson.</p><button id="homeNewsLink" type="button" class="news-slide-link">Read story inside SkyGrow ↓</button></div>
     </div>
     <p class="news-slider-note" id="homeNewsDate">One story is shown to every student for the day.</p>
-    <article id="newsArticleReader" class="card" style="display:none;margin-top:14px"><div class="eyebrow">AI EASY-READING EDITION</div><h3 id="newsArticleHeading">Today’s aviation report</h3><p id="newsArticleSummary" style="font-weight:600;line-height:1.7"></p><p id="newsArticleBody" style="white-space:pre-line;line-height:1.8"></p><h4>Simple aviation words</h4><ul id="newsArticleTerms"></ul><p class="muted" id="newsArticleCredit"></p><p class="muted" id="newsAiStatus" aria-live="polite">Preparing today's easy-reading article…</p></article>
+    <article id="newsArticleReader" class="card" style="display:none;margin-top:14px"><div class="eyebrow">AI EASY-READING EDITION</div><h3 id="newsArticleHeading">Today’s aviation report</h3><p id="newsArticleSummary" style="font-weight:600;line-height:1.7"></p><div class="news-visual-wrap"><img id="newsAiVisual" alt="AI-generated educational illustration for today’s aviation news" loading="lazy" style="display:none"><div class="news-visual-caption" id="newsAiVisualCaption">A visual explanation will appear when the AI illustration is ready.</div></div><p id="newsAiVisualStatus" class="news-visual-status" aria-live="polite">Preparing a visual explanation…</p><p id="newsArticleBody" style="white-space:pre-line;line-height:1.8"></p><h4>Simple aviation words</h4><ul id="newsArticleTerms"></ul><p class="muted" id="newsArticleCredit"></p><p class="muted" id="newsAiStatus" aria-live="polite">Preparing today's easy-reading article…</p></article>
     <div class="card" style="margin-top:14px;background:#172338">
       <h3>News knowledge check</h3><p class="muted" id="newsQuizIntro">Read today's story, then answer these questions.</p>
       <div class="field"><label id="newsQuestion1" for="newsAnswer1">1. What is the main event reported in this story?</label><textarea id="newsAnswer1" rows="2" placeholder="Write your answer…"></textarea></div>
@@ -848,7 +854,7 @@ loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
 (function(){
  const $=id=>document.getElementById(id);
  const todayKey=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
- const cacheKey='skygrowDailyNews_v3_'+todayKey;
+ const cacheKey='skygrowDailyNews_v4_'+todayKey;\n const visualCacheKey='skygrowDailyNewsVisual_v1_'+todayKey;
  const fallbackImage='https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85';
  function extractNewsImage(item){
   const direct=item.thumbnail||item.enclosure?.link||item.enclosure?.url||item['media:thumbnail']?.url||item['media:content']?.url;
@@ -881,7 +887,7 @@ loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
   (item.keyTerms||[]).forEach(term=>{const li=document.createElement('li');li.textContent=term.term+': '+term.meaning;$('newsArticleTerms').appendChild(li);});
   $('newsArticleCredit').textContent='Based on the available report from '+(item.source||'the news feed')+'. SkyGrow AI rewrites the supplied text in simple English; it does not reproduce the publisher’s full article.';
   $('newsAiStatus').textContent=item.aiArticle?'AI simplified this story for easy reading.':'AI simplification will start when the news service is configured.';
-  if(!item.aiArticle) simplifyDailyStory(item);
+  if(!item.aiArticle || !sessionStorage.getItem(visualCacheKey)) simplifyDailyStory(item);\n  const savedVisual=sessionStorage.getItem(visualCacheKey);\n  if(savedVisual){$('newsAiVisual').src=savedVisual;$('newsAiVisual').style.display='block';$('newsAiVisualCaption').textContent='AI-generated visual to help explain today’s story.';$('newsAiVisualStatus').textContent='Visual explanation ready.';}else{$('newsAiVisual').style.display='none';$('newsAiVisualStatus').textContent='AI is preparing a related educational image…';}
   $('newsArticleReader').style.display='none';
   $('homeNewsImage').src=item.image||fallbackImage;
   $('homeNewsImage').alt='Aviation image for: '+item.title;
@@ -913,7 +919,7 @@ loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
    $('newsArticleTerms').replaceChildren();
    item.keyTerms.forEach(term=>{const li=document.createElement('li');li.textContent=term.term+': '+term.meaning;$('newsArticleTerms').appendChild(li);});
    $('newsAiStatus').textContent='AI simplified this story for easy reading.';
-  }catch(error){console.error('SkyGrow AI news:',error);$('newsAiStatus').textContent='AI simplification is not available yet. Showing the available source excerpt instead.';}
+  }catch(error){console.error('SkyGrow AI news:',error);$('newsAiStatus').textContent='AI simplification is not available yet. Showing the available source excerpt instead.';$('newsAiVisualStatus').textContent='The AI illustration could not be generated. Please try again later.';}
  }
  async function loadDailyStory(){
   try{
