@@ -50,7 +50,7 @@ Use short sentences and familiar words. Keep article under 220 words and glossar
             },
             required: ["simple_title", "summary", "article", "key_terms"]
           }
-        })
+        }
       })
     });
     if (!response.ok) {
