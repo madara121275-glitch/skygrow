@@ -228,6 +228,12 @@ body.dark-mode nav#mainMenu{background:#1e293b}
     <div class="field"><label for="authPassword">Password</label><div style="display:flex;gap:8px;align-items:center"><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters" style="flex:1;min-width:0"><button class="btn" id="togglePassword" type="button" aria-label="Show password" aria-pressed="false" aria-label="Show password" aria-pressed="false">👁</button></div></div>
     <button class="btn primary" id="signUpButton" type="button">Create account</button>
     <button class="btn" id="signInButton" type="button">Log in</button>
+    <button class="btn" id="forgotPasswordButton" type="button">Forgot password?</button>
+  </div>
+  <div id="passwordRecoveryPanel" class="hidden">
+    <p class="muted">Choose a new password for your SkyGrow account.</p>
+    <div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
+    <button class="btn primary" id="saveNewPasswordButton" type="button">Save new password</button>
   </div>
   <div id="signedInPanel" class="hidden">
     <p>Signed in as <strong id="signedInEmail"></strong></p>
@@ -428,6 +434,7 @@ body.dark-mode nav#mainMenu{background:#1e293b}
   const signedIn = document.getElementById("signedInPanel");
   const emailInput = document.getElementById("authEmail");
   const passwordInput = document.getElementById("authPassword");
+  const recoveryPanel = document.getElementById("passwordRecoveryPanel");
   const togglePassword = document.getElementById("togglePassword");
   togglePassword.addEventListener("click", () => {
     const reveal = passwordInput.type === "password";
@@ -440,15 +447,50 @@ body.dark-mode nav#mainMenu{background:#1e293b}
   function showUser(user) {
     if (user) {
       form.classList.add("hidden");
+      recoveryPanel.classList.add("hidden");
       signedIn.classList.remove("hidden");
       document.getElementById("signedInEmail").textContent = user.email || "Signed-in student";
       message.textContent = "You are signed in to SkyGrow.";
     } else {
       form.classList.remove("hidden");
+      recoveryPanel.classList.add("hidden");
       signedIn.classList.add("hidden");
       message.textContent = "Create an account or log in to SkyGrow.";
     }
   }
+
+  document.getElementById("forgotPasswordButton").addEventListener("click", async () => {
+    const email = emailInput.value.trim();
+    if (!email) {
+      message.textContent = "Enter your account email first, then choose Forgot password.";
+      emailInput.focus();
+      return;
+    }
+    message.textContent = "Sending password reset email…";
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+    message.textContent = error
+      ? "Could not send reset email: " + error.message
+      : "If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.";
+  });
+
+  document.getElementById("saveNewPasswordButton").addEventListener("click", async () => {
+    const newPassword = document.getElementById("newPassword").value;
+    if (newPassword.length < 6) {
+      message.textContent = "Your new password must be at least 6 characters.";
+      return;
+    }
+    message.textContent = "Updating your password…";
+    const { data, error } = await client.auth.updateUser({ password: newPassword });
+    if (error) {
+      message.textContent = "Could not update password: " + error.message;
+      return;
+    }
+    document.getElementById("newPassword").value = "";
+    message.textContent = "Password updated successfully.";
+    showUser(data.user);
+  } );
 
   document.getElementById("signUpButton").addEventListener("click", async () => {
     const email = emailInput.value.trim();
@@ -482,8 +524,27 @@ body.dark-mode nav#mainMenu{background:#1e293b}
     if (error) message.textContent = error.message;
   });
 
-  client.auth.onAuthStateChange((_event, session) => showUser(session?.user ?? null));
-  client.auth.getSession().then(({ data }) => showUser(data.session?.user ?? null));
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      form.classList.add("hidden");
+      signedIn.classList.add("hidden");
+      recoveryPanel.classList.remove("hidden");
+      message.textContent = "Password reset link verified. Enter your new password.";
+      return;
+    }
+    showUser(session?.user ?? null);
+  });
+  client.auth.getSession().then(({ data }) => {
+    const recoveryInProgress = window.location.hash.includes("type=recovery");
+    if (recoveryInProgress) {
+      form.classList.add("hidden");
+      signedIn.classList.add("hidden");
+      recoveryPanel.classList.remove("hidden");
+      message.textContent = "Enter a new password for your SkyGrow account.";
+    } else {
+      showUser(data.session?.user ?? null);
+    }
+  });
 })();
 </script>
 
