@@ -183,6 +183,29 @@ body.dark-mode nav#mainMenu{background:#1e293b}
 .news-visual-caption{padding:9px 12px;color:#aab8ce;font-size:.78rem}
 .news-visual-status{font-size:.8rem;color:#a5a3ff;margin:8px 0}
 
+ 
+/* Reliable SkyGrow menu and light/dark theme overrides */
+nav#mainMenu{display:flex!important;visibility:visible;opacity:1}
+nav#mainMenu.menu-collapsed{display:none!important}
+nav#mainMenu button{visibility:visible;opacity:1}
+body.light-mode{background:#f4f7fb!important;color:#182235!important;--page-bg:#f4f7fb;--ink:#182235;--muted:#5b6678;--line:#d8e0eb}
+body.light-mode header{background:#f4f7fb!important;color:#182235!important}
+body.light-mode .card,body.light-mode .lesson,body.light-mode .news-slider{background:#fff!important;color:#182235!important;border-color:#dce3ed!important;box-shadow:0 6px 20px #17233a12}
+body.light-mode .card h2,body.light-mode .card h3,body.light-mode .news-slider-head h3{color:#182235!important}
+body.light-mode .muted,body.light-mode .news-slider-head p,body.light-mode footer{color:#5b6678!important}
+body.light-mode input,body.light-mode textarea,body.light-mode select{background:#fff!important;color:#182235!important;border-color:#cbd5e1!important}
+body.light-mode .btn{background:#e8edf5!important;color:#243149!important;border-color:#cbd5e1!important}
+body.light-mode .btn.primary{background:#6563e9!important;color:#fff!important;border-color:#6563e9!important}
+body.light-mode nav#mainMenu{background:#fff!important;border-color:#dce3ed!important;box-shadow:4px 0 18px #17233a0d}
+body.light-mode nav#mainMenu button{color:#475569!important}
+body.light-mode nav#mainMenu button:hover{background:#eef2ff!important;color:#3730a3!important}
+body.light-mode nav#mainMenu button.active{background:#6563e9!important;color:#fff!important}
+body.light-mode .side-brand{color:#182235!important}
+body.light-mode .side-brand span{color:#6563e9!important}
+body.light-mode .side-label,body.light-mode .side-brand small{color:#64748b!important}
+body.light-mode .entry-hero{background:#fff!important;color:#182235!important;border-color:#dce3ed!important}
+@media(max-width:700px){body.light-mode nav#mainMenu{background:#fff!important}}
+
 </style>
 </head>
 <body>
@@ -646,9 +669,19 @@ const mainMenu=document.getElementById('mainMenu');
 const menuToggle=document.getElementById('menuToggle');
 menuToggle.addEventListener('click',()=>{const collapsed=mainMenu.classList.toggle('menu-collapsed');menuToggle.setAttribute('aria-expanded',String(!collapsed));menuToggle.textContent=collapsed?'☰ Menu':'✕ Close menu';});
 const darkModeToggle=document.getElementById('darkModeToggle');
-function setDarkMode(enabled){document.body.classList.toggle('dark-mode',enabled);darkModeToggle.setAttribute('aria-pressed',String(enabled));darkModeToggle.textContent=enabled?'☀ Light mode':'🌙 Dark mode';}
-setDarkMode(localStorage.getItem('skygrowDarkMode')==='true');
-darkModeToggle.addEventListener('click',()=>{const enabled=!document.body.classList.contains('dark-mode');localStorage.setItem('skygrowDarkMode',String(enabled));setDarkMode(enabled);});
+function setDarkMode(enabled){
+ document.body.classList.toggle('dark-mode',enabled);
+ document.body.classList.toggle('light-mode',!enabled);
+ darkModeToggle.setAttribute('aria-pressed',String(enabled));
+ darkModeToggle.textContent=enabled?'☀ Light mode':'🌙 Dark mode';
+}
+let savedTheme='true';try{savedTheme=localStorage.getItem('skygrowDarkMode')??'true';}catch(_){}
+setDarkMode(savedTheme==='true');
+darkModeToggle.addEventListener('click',()=>{
+ const enabled=!document.body.classList.contains('dark-mode');
+ try{localStorage.setItem('skygrowDarkMode',String(enabled));}catch(_){}
+ setDarkMode(enabled);
+});
 
 function checkPPE(){const a=$('aviationAnswer').value.toLowerCase();$('aviationResult').innerHTML=/personal\s+protective\s+equipment/.test(a)?'<div class="result">Correct! Well done. You completed a quick knowledge check.</div>':'<div class="notice">Try again: Personal Protective Equipment.</div>';if(/personal\s+protective\s+equipment/.test(a)){data.activities++;saveData()}}
 function checkReading(){const a=$('readingAnswer').value.toLowerCase();const ok=['patience','communication','helpful','accurate'].filter(w=>a.includes(w));$('readingResult').innerHTML=ok.length>=2?'<div class="result">Good work! You identified '+ok.join(' and ')+'.</div>':'<div class="notice">Look back at the passage. Possible answers include clear communication, patience, a helpful attitude and accuracy.</div>';if(ok.length>=2){data.activities++;saveData()}}
