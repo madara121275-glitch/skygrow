@@ -935,12 +935,12 @@ loadDailyAirlineLesson();updateHome();updateProgress();showSpeakTimer();showFocu
  const fallbackImage='https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85';
  function extractNewsImage(item){
   const direct=item.thumbnail||item.enclosure?.link||item.enclosure?.url||item['media:thumbnail']?.url||item['media:content']?.url;
-  if(direct&&/^https?:\\/\\//i.test(direct))return direct;
+  if(direct&&/^https?:\/\//i.test(direct))return direct;
   const html=item.content||item.description||'';
   const doc=new DOMParser().parseFromString(html,'text/html');
   const embedded=doc.querySelector('img[src]');
   const src=embedded?.getAttribute('src');
-  if(src&&/^https?:\\/\\//i.test(src))return src;
+  if(src&&/^https?:\/\//i.test(src))return src;
   const title=(item.title||'').toLowerCase();
   const choices=[
    {terms:['airport','terminal','runway'],url:'https://images.unsplash.com/photo-1569154941061-e231b4725ef1?auto=format&fit=crop&w=1400&q=85'},
@@ -989,7 +989,7 @@ loadDailyAirlineLesson();updateHome();updateProgress();showSpeakTimer();showFocu
    if(error)throw error;
    if(!data||!data.article)throw new Error(data?.error||'No simplified article returned');
    item.simple_title=data.simple_title||item.title;item.aiSummary=data.summary||'';item.aiArticle=data.article;item.keyTerms=Array.isArray(data.key_terms)?data.key_terms:[];
-   if(data.visual_image&&/^data:image\\/(png|jpeg|webp);base64,/.test(data.visual_image)){
+   if(data.visual_image&&/^data:image\/(png|jpeg|webp);base64,/.test(data.visual_image)){
     try{sessionStorage.setItem(visualCacheKey,data.visual_image);}catch(storageError){console.warn('Could not cache AI news image:',storageError);}
     $('newsAiVisual').src=data.visual_image;$('newsAiVisual').style.display='block';
     $('newsAiVisualCaption').textContent='AI-generated educational illustration based on the supplied news report.';
