@@ -242,15 +242,7 @@ body.menu-lock{overflow:hidden}
 </header>
 <main>
 
-<section class="entry-hero" aria-label="Welcome to SkyGrow">
-  <div class="entry-kicker">✦ Your next chapter starts here</div>
-  <h1>Make every day a <span>take-off.</span></h1>
-  <p>Build your aviation knowledge, speak with confidence and sharpen your skills — one focused step at a time.</p>
-  <div class="entry-actions">
-    <button class="btn light" type="button" onclick="document.getElementById('accountCard').scrollIntoView({behavior:'smooth'})">Get started / Log in</button>
-    <button class="btn" type="button" onclick="document.getElementById('aviation').scrollIntoView({behavior:'smooth'});showTab('aviation')">Explore aviation lessons</button>
-  </div>
-</section>
+
 
 
 
@@ -324,6 +316,23 @@ body.menu-lock{overflow:hidden}
 
 <section id="news" class="tab hidden">
   <div class="page-heading"><div><div class="eyebrow">ONE IMPORTANT STORY A DAY</div><h2>Daily Aviation News & Quiz</h2><p class="muted">One selected story, explained in simple English with a learning challenge.</p></div></div>
+  <section class="news-slider" aria-label="One daily aviation news story">
+    <div class="news-slider-head"><div><div class="eyebrow">SKYGROW DAILY BRIEFING</div><h3>One Aviation Story Today</h3><p>One selected story, a short explanation and a learning challenge.</p></div><span class="news-live-tag">ONE STORY / DAY</span></div>
+    <div class="news-slide-frame">
+      <img id="homeNewsImage" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85" alt="Aviation news illustration">
+      <div class="news-slide-shade"></div>
+      <div class="news-slide-copy"><span id="homeNewsCategory" class="news-slide-category">TODAY'S TOP STORY</span><h2 id="homeNewsTitle">Loading today's aviation story…</h2><p id="homeNewsDescription">SkyGrow is selecting one recent aviation report for today's lesson.</p><button id="homeNewsLink" type="button" class="news-slide-link">Read story inside SkyGrow ↓</button></div>
+    </div>
+    <p class="news-slider-note" id="homeNewsDate">One story is shown to every student for the day.</p>
+    <article id="newsArticleReader" class="card" style="display:none;margin-top:14px"><div class="eyebrow">AI EASY-READING EDITION</div><h3 id="newsArticleHeading">Today’s aviation report</h3><p id="newsArticleSummary" style="font-weight:600;line-height:1.7"></p><div class="news-visual-wrap"><img id="newsAiVisual" alt="AI-generated educational illustration for today’s aviation news" loading="lazy" style="display:none"><div class="news-visual-caption" id="newsAiVisualCaption">A visual explanation will appear when the AI illustration is ready.</div></div><p id="newsAiVisualStatus" class="news-visual-status" aria-live="polite">Preparing a visual explanation…</p><p id="newsArticleBody" style="white-space:pre-line;line-height:1.8"></p><h4>Simple aviation words</h4><ul id="newsArticleTerms"></ul><p class="muted" id="newsArticleCredit"></p><p class="muted" id="newsAiStatus" aria-live="polite">Preparing today's easy-reading article…</p></article>
+    <div class="card" style="margin-top:14px;background:#172338">
+      <h3>News knowledge check</h3><p class="muted" id="newsQuizIntro">Read today's story, then answer these questions.</p>
+      <div class="field"><label id="newsQuestion1" for="newsAnswer1">1. What is the main event reported in this story?</label><textarea id="newsAnswer1" rows="2" placeholder="Write your answer…"></textarea></div>
+      <div class="field"><label id="newsQuestion2" for="newsAnswer2">2. Which airline, airport or aviation organisation is involved?</label><textarea id="newsAnswer2" rows="2" placeholder="Write your answer…"></textarea></div>
+      <div class="field"><label id="newsQuestion3" for="newsAnswer3">3. How could this development affect passengers or the aviation industry?</label><textarea id="newsAnswer3" rows="2" placeholder="Write your answer…"></textarea></div>
+      <button class="btn primary" type="button" id="saveNewsQuiz">Save today's answers</button><p class="muted" id="newsQuizStatus" aria-live="polite">Your answers are saved on this device.</p>
+    </div>
+  </section>
 </section>
 
 <section id="progress" class="tab hidden">
@@ -331,7 +340,7 @@ body.menu-lock{overflow:hidden}
  <div class="grid progress-metrics">
   <article class="card"><div class="eyebrow">Today's logins</div><div class="big" id="progressLogins">1</div><p class="muted">Visits today on this device</p></article>
   <article class="card"><div class="eyebrow">Activities completed</div><div class="big" id="progressActivities">0</div><p class="muted">Recorded learning activities today</p></article>
-  <article class="card"><div class="eyebrow">Focus minutes</div><div class="big" id="progressMinutes">0</div><p class="muted">Completed focus sessions today</p></article>
+  <article class="card"><div class="eyebrow">Active time</div><div class="big" id="progressMinutes">0</div><p class="muted">Minutes spent on SkyGrow today</p></article>
   <article class="card"><div class="eyebrow">Learning days</div><div class="big" id="progressDays">1</div><p class="muted">Days with a recorded visit</p></article>
   <article class="card"><div class="eyebrow">Interview practice</div><div class="big" id="progressInterviewReviews">0</div><p class="muted">AI answer reviews saved on this browser</p></article>
  </div>
