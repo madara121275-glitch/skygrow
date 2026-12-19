@@ -238,7 +238,7 @@ body.menu-lock{overflow:hidden}
 </head>
 <body>
 <header>
-  <div class="top"><div class="brand">✈ Sky<span>Grow</span></div><div class="tag">Small steps. Big progress.</div><div class="menu-tools"><button type="button" id="menuToggle" aria-expanded="false" aria-controls="mainMenu">☰ Menu</button><button type="button" id="darkModeToggle" aria-pressed="false">🌙 Dark mode</button></div></div>
+  <div class="top"><div class="brand">✈ Sky<span>Grow</span></div><div class="tag">Small steps. Big progress.</div><div class="menu-tools"><button type="button" id="menuToggle" aria-expanded="false" aria-controls="mainMenu">☰ Menu</button></div></div>
 </header>
 <main>
 
@@ -257,6 +257,7 @@ body.menu-lock{overflow:hidden}
 <div id="menuBackdrop" aria-hidden="true"></div>
 <nav id="mainMenu" class="menu-collapsed" aria-label="Main sections">
 <button type="button" class="menu-close" id="menuClose" aria-label="Close menu">✕</button>
+<button type="button" id="darkModeToggle" aria-pressed="false">🌙 Dark mode</button>
 <div class="side-brand">✈ <span>SkyGrow</span><small>LEARN • SPEAK • GROW</small></div>
 <div class="side-label">WORKSPACE</div>
 <button class="active" data-tab="home"><span class="nav-ico">⌂</span> Overview</button>
@@ -605,7 +606,7 @@ function recordVisit(){const day=ensureToday();if(!sessionStorage.getItem('skygr
 let lastTimeTick=Date.now();
 function formatDuration(seconds){const mins=Math.floor(Math.max(0,seconds)/60);const hrs=Math.floor(mins/60);return hrs?hrs+'h '+(mins%60)+'m':mins+' min'}
 function totalActiveSeconds(){return Object.values(history).reduce((sum,day)=>sum+(Number(day.seconds)||0),0)}
-function recordActiveTime(){const now=Date.now();const elapsed=Math.max(0,Math.min(30,Math.floor((now-lastTimeTick)/1000)));lastTimeTick=now;if(!elapsed||document.visibilityState==='hidden')return;const day=ensureToday();day.seconds=(day.seconds||0)+elapsed;localStorage.setItem('skygrowHistory',JSON.stringify(history));updateDashboardTime()}
+function recordActiveTime(){const now=Date.now();const elapsed=Math.max(0,Math.min(30,Math.floor((now-lastTimeTick)/1000)));lastTimeTick=now;if(!elapsed)return;const day=ensureToday();day.seconds=(day.seconds||0)+elapsed;localStorage.setItem('skygrowHistory',JSON.stringify(history));updateDashboardTime()}
 function updateDashboardTime(){const day=ensureToday();const todaySeconds=day.seconds||0;const todayEl=$('homeTimeToday'),totalEl=$('homeTimeTotal');if(todayEl)todayEl.textContent=formatDuration(todaySeconds);if(totalEl)totalEl.textContent=formatDuration(totalActiveSeconds())}
 function saveData(){localStorage.setItem('skygrowData',JSON.stringify(data));const day=ensureToday();day.activities=data.activities;day.minutes=data.minutes;localStorage.setItem('skygrowHistory',JSON.stringify(history));updateHome();updateProgress()}
 function renderWeeklyChart(targetId){const chart=$(targetId);if(!chart)return;chart.innerHTML='';const labels=[];for(let i=6;i>=0;i--){const dt=new Date(today+'T12:00:00');dt.setDate(dt.getDate()-i);const key=dt.toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});labels.push({key,label:dt.toLocaleDateString('en',{weekday:'short',timeZone:'Asia/Kolkata'}),v:history[key]?.activities||0})}const max=Math.max(1,...labels.map(x=>x.v));labels.forEach(x=>{const wrap=document.createElement('div');wrap.className='weekly-bar-wrap';const val=document.createElement('strong');val.textContent=x.v;const bar=document.createElement('div');bar.className='weekly-bar';bar.style.height=Math.max(3,x.v/max*72)+'%';const day=document.createElement('small');day.textContent=x.label;wrap.append(val,bar,day);chart.appendChild(wrap)})}
@@ -685,7 +686,7 @@ $('reviewSpeaking').addEventListener('click',async()=>{
 setSpeakingQuestion();
 
 recordVisit();
-setInterval(recordActiveTime,15000);
+setInterval(()=>{if(document.visibilityState==='visible')recordActiveTime()},15000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')recordActiveTime();else lastTimeTick=Date.now();});
 window.addEventListener('pagehide',recordActiveTime);
 document.querySelectorAll('nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
