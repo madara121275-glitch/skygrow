@@ -206,11 +206,39 @@ body.light-mode .side-label,body.light-mode .side-brand small{color:#64748b!impo
 body.light-mode .entry-hero{background:#fff!important;color:#182235!important;border-color:#dce3ed!important}
 @media(max-width:700px){body.light-mode nav#mainMenu{background:#fff!important}}
 
+
+/* SkyGrow focused dashboard and right-side slide-out menu */
+header{margin-left:0!important;padding-right:18px}
+main{margin:10px 0 0!important;padding:0 26px 48px!important}
+.menu-tools{display:flex;gap:8px;align-items:center}
+#menuToggle{background:#6563e9!important;color:#fff!important;border:0;border-radius:11px;padding:11px 15px;font-weight:800;cursor:pointer}
+#menuBackdrop{position:fixed;inset:0;background:rgba(3,9,22,.58);z-index:1000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease}
+#menuBackdrop.visible{opacity:1;visibility:visible;pointer-events:auto}
+nav#mainMenu{position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:0!important;width:min(86vw,340px)!important;height:100dvh!important;max-height:100dvh!important;z-index:1001!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:9px!important;padding:22px 14px!important;margin:0!important;border-radius:18px 0 0 18px!important;border:1px solid #34425a!important;overflow-y:auto!important;transform:translateX(105%);visibility:hidden;pointer-events:none;transition:transform .28s ease,visibility .28s ease!important}
+nav#mainMenu.menu-open{transform:translateX(0);visibility:visible;pointer-events:auto}
+nav#mainMenu.menu-collapsed{display:flex!important}
+nav#mainMenu:before{display:none!important}
+nav#mainMenu .menu-close{display:block!important;align-self:flex-end;width:42px!important;text-align:center!important;padding:9px!important;background:#34425d!important;color:#fff!important;border-radius:10px!important}
+nav#mainMenu button[data-tab]{width:100%!important;flex:0 0 auto!important;text-align:left!important;padding:12px 14px!important}
+body.menu-lock{overflow:hidden}
+.home-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-metrics .card{min-width:0}
+#homeWeeklyChart{min-height:105px}
+@media(max-width:760px){
+ main{padding:0 14px 35px!important}
+ header{margin-left:0!important;padding:14px!important}
+ header .tag{display:none}
+ .home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ nav#mainMenu{align-items:stretch!important}
+ nav#mainMenu .side-brand,nav#mainMenu .side-label,nav#mainMenu .side-footer{display:block!important}
+}
+@media(prefers-reduced-motion:reduce){#menuBackdrop,nav#mainMenu{transition:none!important}}
+
 </style>
 </head>
 <body>
 <header>
-  <div class="top"><div class="brand">✈ Sky<span>Grow</span></div><div class="tag">Small steps. Big progress.</div><div class="menu-tools"><button type="button" id="menuToggle" aria-expanded="true">☰ Menu</button><button type="button" id="darkModeToggle" aria-pressed="false">🌙 Dark mode</button></div></div>
+  <div class="top"><div class="brand">✈ Sky<span>Grow</span></div><div class="tag">Small steps. Big progress.</div><div class="menu-tools"><button type="button" id="menuToggle" aria-expanded="false" aria-controls="mainMenu">☰ Menu</button><button type="button" id="darkModeToggle" aria-pressed="false">🌙 Dark mode</button></div></div>
 </header>
 <main>
 
@@ -226,7 +254,9 @@ body.light-mode .entry-hero{background:#fff!important;color:#182235!important;bo
 
 
 
-<nav id="mainMenu" aria-label="Main sections">
+<div id="menuBackdrop" aria-hidden="true"></div>
+<nav id="mainMenu" class="menu-collapsed" aria-label="Main sections">
+<button type="button" class="menu-close" id="menuClose" aria-label="Close menu">✕</button>
 <div class="side-brand">✈ <span>SkyGrow</span><small>LEARN • SPEAK • GROW</small></div>
 <div class="side-label">WORKSPACE</div>
 <button class="active" data-tab="home"><span class="nav-ico">⌂</span> Overview</button>
@@ -272,41 +302,27 @@ body.light-mode .entry-hero{background:#fff!important;color:#182235!important;bo
 </section>
 
 <section id="home" class="tab">
-  <div class="page-heading"><div><div class="eyebrow">STUDENT DASHBOARD</div><h2>Welcome to SkyGrow</h2><p class="muted">Your aviation learning space. Choose one activity and make progress today.</p></div></div>
-  <section class="news-slider" aria-label="One daily aviation news story">
-    <div class="news-slider-head"><div><div class="eyebrow">SKYGROW DAILY BRIEFING</div><h3>One Aviation Story Today</h3><p>One selected story, a short explanation and a learning challenge.</p></div><span class="news-live-tag">ONE STORY / DAY</span></div>
-    <div class="news-slide-frame">
-      <img id="homeNewsImage" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85" alt="Aviation news illustration">
-      <div class="news-slide-shade"></div>
-      <div class="news-slide-copy"><span id="homeNewsCategory" class="news-slide-category">TODAY'S TOP STORY</span><h2 id="homeNewsTitle">Loading today's aviation story…</h2><p id="homeNewsDescription">SkyGrow is selecting one recent aviation report for today's lesson.</p><button id="homeNewsLink" type="button" class="news-slide-link">Read story inside SkyGrow ↓</button></div>
-    </div>
-    <p class="news-slider-note" id="homeNewsDate">One story is shown to every student for the day.</p>
-    <article id="newsArticleReader" class="card" style="display:none;margin-top:14px"><div class="eyebrow">AI EASY-READING EDITION</div><h3 id="newsArticleHeading">Today’s aviation report</h3><p id="newsArticleSummary" style="font-weight:600;line-height:1.7"></p><div class="news-visual-wrap"><img id="newsAiVisual" alt="AI-generated educational illustration for today’s aviation news" loading="lazy" style="display:none"><div class="news-visual-caption" id="newsAiVisualCaption">A visual explanation will appear when the AI illustration is ready.</div></div><p id="newsAiVisualStatus" class="news-visual-status" aria-live="polite">Preparing a visual explanation…</p><p id="newsArticleBody" style="white-space:pre-line;line-height:1.8"></p><h4>Simple aviation words</h4><ul id="newsArticleTerms"></ul><p class="muted" id="newsArticleCredit"></p><p class="muted" id="newsAiStatus" aria-live="polite">Preparing today's easy-reading article…</p></article>
-    <div class="card" style="margin-top:14px;background:#172338">
-      <h3>News knowledge check</h3><p class="muted" id="newsQuizIntro">Read today's story, then answer these questions.</p>
-      <div class="field"><label id="newsQuestion1" for="newsAnswer1">1. What is the main event reported in this story?</label><textarea id="newsAnswer1" rows="2" placeholder="Write your answer…"></textarea></div>
-      <div class="field"><label id="newsQuestion2" for="newsAnswer2">2. Which airline, airport or aviation organisation is involved?</label><textarea id="newsAnswer2" rows="2" placeholder="Write your answer…"></textarea></div>
-      <div class="field"><label id="newsQuestion3" for="newsAnswer3">3. How could this development affect passengers or the aviation industry?</label><textarea id="newsAnswer3" rows="2" placeholder="Write your answer…"></textarea></div>
-      <button class="btn primary" type="button" id="saveNewsQuiz">Save today's answers</button><p class="muted" id="newsQuizStatus" aria-live="polite">Your answers are saved on this device.</p>
-    </div>
-  </section>
-  <div class="grid">
-    <article class="card hero">
-      <div class="eyebrow">Today's progress</div>
-      <div class="row"><div><div class="big" id="streakPoints">0</div><div class="muted">Activities completed</div></div><div><div class="big" id="minutesToday">0</div><div class="muted">Focus minutes</div></div></div>
-      <div class="progress"><span id="dailyProgress"></span></div><small class="muted">Daily focus goal: 20 minutes</small>
-    </article>
-    <article class="card">
-      <div class="eyebrow">Your next activity</div><h3>Today's small challenge</h3>
-      <p id="dailyChallenge">Explain what an airport ramp is in your own words.</p>
-      <button class="btn primary" type="button" onclick="showTab('speak')">Start speaking practice</button>
-    </article>
+  <div class="page-heading"><div><div class="eyebrow">YOUR SKYGROW JOURNEY</div><h2>Your progress at a glance</h2><p class="muted">Every minute you learn is a step forward. Keep building your aviation skills.</p></div></div>
+  <div class="grid progress-metrics home-metrics">
+    <article class="card"><div class="eyebrow">Time today</div><div class="big" id="homeTimeToday">0 min</div><p class="muted">Active time on SkyGrow</p></article>
+    <article class="card"><div class="eyebrow">Total time</div><div class="big" id="homeTimeTotal">0 min</div><p class="muted">Your total learning time</p></article>
+    <article class="card"><div class="eyebrow">Today's activities</div><div class="big" id="homeActivities">0</div><p class="muted">Learning activities completed</p></article>
+    <article class="card"><div class="eyebrow">Learning days</div><div class="big" id="homeLearningDays">0</div><p class="muted">Days you have been active</p></article>
   </div>
+  <article class="card" style="margin-top:16px">
+    <div class="row"><div><h3>Your improvement this week</h3><p class="muted">Daily activities over the last 7 days</p></div><span class="tag">7-day view</span></div>
+    <div id="homeWeeklyChart" class="weekly-chart" aria-label="Your daily activity for the last seven days"></div>
+    <p class="muted" id="homeProgressMessage">Start with one small learning activity today.</p>
+  </article>
+  <article class="card" style="margin-top:16px">
+    <h3>Keep growing, one step at a time</h3>
+    <p class="muted">Open the menu to continue with aviation lessons, speaking practice, daily news, interview academy and more.</p>
+    <button class="btn primary" type="button" id="homeOpenMenu">☰ Explore learning activities</button>
+  </article>
 </section>
 
 <section id="news" class="tab hidden">
- <div class="page-heading"><div><div class="eyebrow">ONE IMPORTANT STORY A DAY</div><h2>Daily Aviation News & Quiz</h2><p class="muted">The same selected story and learning questions are shown to all students each day.</p></div></div>
- <article class="card"><h3>Today's story is on your Home page</h3><p>Open Overview to read the selected story, view its source and complete the three related learning questions. SkyGrow keeps the daily briefing focused on one story rather than a headline feed.</p><button class="btn primary" type="button" onclick="showTab('home')">Go to today's story</button></article>
+  <div class="page-heading"><div><div class="eyebrow">ONE IMPORTANT STORY A DAY</div><h2>Daily Aviation News & Quiz</h2><p class="muted">One selected story, explained in simple English with a learning challenge.</p></div></div>
 </section>
 
 <section id="progress" class="tab hidden">
@@ -579,16 +595,23 @@ body.light-mode .entry-hero{background:#fff!important;color:#182235!important;bo
 
 <script>
 const $=id=>document.getElementById(id);
-const today=new Date().toISOString().slice(0,10);
+const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
 function getData(){try{return JSON.parse(localStorage.getItem('skygrowData'))||{date:today,minutes:0,activities:0}}catch(e){return {date:today,minutes:0,activities:0}}}
 let data=getData();if(data.date!==today)data={date:today,minutes:0,activities:0};
 function getHistory(){try{return JSON.parse(localStorage.getItem('skygrowHistory'))||{}}catch(e){return {}}}
 let history=getHistory();
-function recordVisit(){history[today]=history[today]||{logins:0,activities:0,minutes:0};if(!sessionStorage.getItem('skygrowVisited')){history[today].logins=(history[today].logins||0)+1;sessionStorage.setItem('skygrowVisited','yes')}localStorage.setItem('skygrowHistory',JSON.stringify(history))}
-function saveData(){localStorage.setItem('skygrowData',JSON.stringify(data));history[today]=history[today]||{logins:0,activities:0,minutes:0};history[today].activities=data.activities;history[today].minutes=data.minutes;localStorage.setItem('skygrowHistory',JSON.stringify(history));updateHome();updateProgress()}
-function updateHome(){$('streakPoints').textContent=data.activities;$('minutesToday').textContent=data.minutes;$('dailyProgress').style.width=Math.min(100,data.minutes/20*100)+'%'}
-function updateProgress(){if(!$('progressLogins'))return;const reviewList=JSON.parse(localStorage.getItem('skygrowInterviewReviews')||'[]');$('progressInterviewReviews').textContent=reviewList.length;const days=Object.keys(history).filter(d=>{const age=(new Date(today)-new Date(d))/86400000;return age>=0&&age<7});$('progressLogins').textContent=(history[today]?.logins)||0;$('progressActivities').textContent=data.activities;$('progressMinutes').textContent=data.minutes;$('progressDays').textContent=days.length;const chart=$('weeklyProgressChart');chart.innerHTML='';const labels=[];for(let i=6;i>=0;i--){const dt=new Date(today+'T12:00:00');dt.setDate(dt.getDate()-i);const key=dt.toISOString().slice(0,10);labels.push({key,label:dt.toLocaleDateString('en',{weekday:'short'}),v:history[key]?.activities||0})}const max=Math.max(1,...labels.map(x=>x.v));labels.forEach(x=>{const wrap=document.createElement('div');wrap.className='weekly-bar-wrap';const val=document.createElement('strong');val.textContent=x.v;const bar=document.createElement('div');bar.className='weekly-bar';bar.style.height=Math.max(3,x.v/max*72)+'%';const day=document.createElement('small');day.textContent=x.label;wrap.append(val,bar,day);chart.appendChild(wrap)})}
-function showTab(tab){const mainEl=document.querySelector('main');const keepY=window.scrollY;mainEl.style.minHeight=Math.max(mainEl.offsetHeight,keepY+window.innerHeight-mainEl.offsetTop)+'px';document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='progress')updateProgress()}
+function ensureToday(){history[today]=history[today]||{logins:0,activities:0,minutes:0,seconds:0};history[today].seconds=history[today].seconds||0;return history[today]}
+function recordVisit(){const day=ensureToday();if(!sessionStorage.getItem('skygrowVisited')){day.logins=(day.logins||0)+1;sessionStorage.setItem('skygrowVisited','yes')}localStorage.setItem('skygrowHistory',JSON.stringify(history))}
+let lastTimeTick=Date.now();
+function formatDuration(seconds){const mins=Math.floor(Math.max(0,seconds)/60);const hrs=Math.floor(mins/60);return hrs?hrs+'h '+(mins%60)+'m':mins+' min'}
+function totalActiveSeconds(){return Object.values(history).reduce((sum,day)=>sum+(Number(day.seconds)||0),0)}
+function recordActiveTime(){const now=Date.now();const elapsed=Math.max(0,Math.min(30,Math.floor((now-lastTimeTick)/1000)));lastTimeTick=now;if(!elapsed||document.visibilityState==='hidden')return;const day=ensureToday();day.seconds=(day.seconds||0)+elapsed;localStorage.setItem('skygrowHistory',JSON.stringify(history));updateDashboardTime()}
+function updateDashboardTime(){const day=ensureToday();const todaySeconds=day.seconds||0;const todayEl=$('homeTimeToday'),totalEl=$('homeTimeTotal');if(todayEl)todayEl.textContent=formatDuration(todaySeconds);if(totalEl)totalEl.textContent=formatDuration(totalActiveSeconds())}
+function saveData(){localStorage.setItem('skygrowData',JSON.stringify(data));const day=ensureToday();day.activities=data.activities;day.minutes=data.minutes;localStorage.setItem('skygrowHistory',JSON.stringify(history));updateHome();updateProgress()}
+function renderWeeklyChart(targetId){const chart=$(targetId);if(!chart)return;chart.innerHTML='';const labels=[];for(let i=6;i>=0;i--){const dt=new Date(today+'T12:00:00');dt.setDate(dt.getDate()-i);const key=dt.toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});labels.push({key,label:dt.toLocaleDateString('en',{weekday:'short',timeZone:'Asia/Kolkata'}),v:history[key]?.activities||0})}const max=Math.max(1,...labels.map(x=>x.v));labels.forEach(x=>{const wrap=document.createElement('div');wrap.className='weekly-bar-wrap';const val=document.createElement('strong');val.textContent=x.v;const bar=document.createElement('div');bar.className='weekly-bar';bar.style.height=Math.max(3,x.v/max*72)+'%';const day=document.createElement('small');day.textContent=x.label;wrap.append(val,bar,day);chart.appendChild(wrap)})}
+function updateHome(){const activeDays=Object.keys(history).filter(d=>{const day=history[d]||{};return (day.activities||0)>0||(day.seconds||0)>0}).length;if($('homeActivities'))$('homeActivities').textContent=data.activities;if($('homeLearningDays'))$('homeLearningDays').textContent=activeDays;updateDashboardTime();renderWeeklyChart('homeWeeklyChart');if($('homeProgressMessage'))$('homeProgressMessage').textContent=data.activities?'You have completed '+data.activities+' activities today. Keep your learning streak going!':'Your progress starts with your first learning activity today.'}
+function updateProgress(){if(!$('progressLogins'))return;const reviewList=JSON.parse(localStorage.getItem('skygrowInterviewReviews')||'[]');$('progressInterviewReviews').textContent=reviewList.length;const days=Object.keys(history).filter(d=>{const age=(new Date(today)-new Date(d))/86400000;return age>=0&&age<7});$('progressLogins').textContent=(history[today]?.logins)||0;$('progressActivities').textContent=data.activities;$('progressMinutes').textContent=Math.floor((history[today]?.seconds||0)/60);$('progressDays').textContent=days.length;renderWeeklyChart('weeklyProgressChart')}
+function showTab(tab){const mainEl=document.querySelector('main');const keepY=window.scrollY;mainEl.style.minHeight=Math.max(mainEl.offsetHeight,keepY+window.innerHeight-mainEl.offsetTop)+'px';document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));closeMenu();if(tab==='progress')updateProgress()}
 
 
 
@@ -662,12 +685,23 @@ $('reviewSpeaking').addEventListener('click',async()=>{
 setSpeakingQuestion();
 
 recordVisit();
+setInterval(recordActiveTime,15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')recordActiveTime();else lastTimeTick=Date.now();});
+window.addEventListener('pagehide',recordActiveTime);
 document.querySelectorAll('nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-
-
 const mainMenu=document.getElementById('mainMenu');
 const menuToggle=document.getElementById('menuToggle');
-menuToggle.addEventListener('click',()=>{const collapsed=mainMenu.classList.toggle('menu-collapsed');menuToggle.setAttribute('aria-expanded',String(!collapsed));menuToggle.textContent=collapsed?'☰ Menu':'✕ Close menu';});
+const menuBackdrop=document.getElementById('menuBackdrop');
+function openMenu(){mainMenu.classList.add('menu-open');mainMenu.classList.remove('menu-collapsed');menuBackdrop.classList.add('visible');document.body.classList.add('menu-lock');menuToggle.setAttribute('aria-expanded','true');menuToggle.textContent='✕ Close menu';}
+function closeMenu(){if(!mainMenu)return;mainMenu.classList.remove('menu-open');mainMenu.classList.add('menu-collapsed');menuBackdrop?.classList.remove('visible');document.body.classList.remove('menu-lock');if(menuToggle){menuToggle.setAttribute('aria-expanded','false');menuToggle.textContent='☰ Menu';}}
+menuToggle.addEventListener('click',()=>mainMenu.classList.contains('menu-open')?closeMenu():openMenu());
+document.getElementById('menuClose').addEventListener('click',closeMenu);
+menuBackdrop.addEventListener('click',closeMenu);
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});
+document.getElementById('homeOpenMenu').addEventListener('click',openMenu);
+const newsContent=document.querySelector('#home .news-slider');
+if(newsContent)document.getElementById('news').appendChild(newsContent);
+
 const darkModeToggle=document.getElementById('darkModeToggle');
 function setDarkMode(enabled){
  document.body.classList.toggle('dark-mode',enabled);
@@ -881,7 +915,7 @@ $('submitInterviewAnswer').addEventListener('click',async()=>{
  }finally{button.disabled=false;button.textContent='Ask AI to review my answer';}
 });
 
-loadDailyAirlineLesson();updateHome();showSpeakTimer();showFocusTimer();
+loadDailyAirlineLesson();updateHome();updateProgress();showSpeakTimer();showFocusTimer();
 </script>
 <script>
 (function(){
